@@ -1,0 +1,142 @@
+Metadata-Version: 2.4
+Name: syserp
+Version: 0.1.0
+Summary: ERP modular base: core, ventas, RRHH, contabilidad, fiscal, web y desktop
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: Flask>=3.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0; extra == "dev"
+Provides-Extra: desktop
+Requires-Dist: PySide6>=6.7; extra == "desktop"
+Provides-Extra: reports
+Requires-Dist: openpyxl>=3.1; extra == "reports"
+Requires-Dist: reportlab>=4.0; extra == "reports"
+
+# SYSERP
+
+Base empresarial modular en Python para ventas, RRHH, contabilidad y cumplimiento fiscal internacional.
+
+## Modulos
+
+- Core: configuracion multi-base de datos, conexion desacoplada, auditoria legal.
+- Ventas: facturacion, multi-divisa y base para facturacion electronica.
+- RRHH: empleados, puestos, salarios y base para nomina.
+- Nomina: mensual, quincenal y por hora; con impuestos, retenciones y amonestaciones.
+- Contabilidad: asientos, costos, inventario contable y cierre mensual/anual.
+- Fiscal: motor abstracto con implementaciones para RD (e-CF DGII) y MX (CFDI SAT).
+- Reportes: exportacion empresarial en PDF, Excel y CSV.
+- Facturas imprimibles: plantilla legal en PDF y ticket termico TXT.
+- Web: backend Flask listo para API REST.
+- Desktop: cliente PySide/Qt para administracion interna.
+- QA: pruebas automaticas y base de certificacion.
+
+## Requisitos
+
+- Python 3.11 o superior
+- pip actualizado
+
+## Instalacion
+
+1. Crear y activar entorno virtual.
+2. Instalar dependencias base y de desarrollo.
+3. Ejecutar pruebas.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e .[dev]
+python -m pytest -q -p no:cacheprovider
+```
+
+Dependencias opcionales:
+
+- Reportes PDF/Excel: `pip install -e .[reports]`
+- Cliente desktop Qt: `pip install -e .[desktop]`
+
+## Ejecucion
+
+Backend Flask:
+
+```powershell
+python -m syserp.web.app
+```
+
+Desktop Qt:
+
+```powershell
+pip install -e ".[desktop]"
+python -m syserp.desktop.app
+```
+
+Si aparece este error al ejecutar desktop:
+
+```text
+ModuleNotFoundError: No module named 'PySide6'
+RuntimeError: Install with: pip install -e .[desktop]
+```
+
+instala las dependencias opcionales de desktop y vuelve a ejecutar:
+
+```powershell
+pip install -e ".[desktop]"
+python -m syserp.desktop.app
+```
+
+## Migracion de nomina por motor de base de datos
+
+Inicializar esquema SQLite:
+
+```powershell
+python -m syserp.hr.migrate_payroll --db sqlite --sqlite-path syserp_payroll.db
+```
+
+Generar SQL para PostgreSQL:
+
+```powershell
+python -m syserp.hr.migrate_payroll --db postgresql
+```
+
+Generar SQL para MySQL:
+
+```powershell
+python -m syserp.hr.migrate_payroll --db mysql
+```
+
+Scripts SQL disponibles:
+
+- `db/migrations/payroll_sqlite.sql`
+- `db/migrations/payroll_postgresql.sql`
+- `db/migrations/payroll_mysql.sql`
+
+## API principal
+
+- Healthcheck: `GET /health`
+- Calculo fiscal: `POST /api/fiscal/compute`
+- Exportacion reportes: `POST /api/reports/export`
+- Impresion factura: `POST /api/invoices/print`
+- Calculo nomina: `POST /api/hr/payroll/calculate`
+- Recibo de pago: `POST /api/hr/payroll/receipt`
+- Historial nomina: `GET /api/hr/payroll/history/<employee_id>`
+- Descarga recibo firmado: `GET /api/hr/payroll/receipts/<receipt_id>`
+
+Ejemplos completos en `docs/api.md`.
+
+## Casos de uso cubiertos
+
+- Facturacion multi-divisa con base fiscal por pais.
+- Impresion de factura en PDF formal y ticket termico TXT.
+- Exportacion de reportes en CSV, Excel y PDF.
+- Base de trazabilidad legal para auditoria.
+
+## Estructura del proyecto
+
+- Arquitectura de modulos: `docs/architecture.md`
+- Guia de endpoints y payloads: `docs/api.md`
+
+## Estado actual
+
+- El proyecto implementa base funcional y extensible.
+- La certificacion fiscal (timbrado, firma, PAC/OSE, etc.) queda preparada, no finalizada.
+- Nomina tiene persistencia SQLite para corridas e historial, con recibos firmados (hash y firma HMAC).
+- Para produccion se recomienda migrar a ORM + migraciones versionadas.

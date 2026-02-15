@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SYSERP Frontend</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="bg-glow bg-glow-left"></div>
+    <div class="bg-glow bg-glow-right"></div>
+    <main class="app">
+      <header class="hero">
+        <p class="eyebrow">Frontend Separado</p>
+        <h1>SYSERP Control Console</h1>
+        <p class="subtitle">UI desacoplada para consumir el backend Flask por API REST.</p>
+      </header>
+
+      <section class="card">
+        <h2>Conexion API</h2>
+        <form id="api-config-form" class="form-grid">
+          <label>
+            Base URL
+            <input id="api-base-url" type="url" value="http://127.0.0.1:5000" required />
+          </label>
+          <button type="submit">Guardar URL</button>
+        </form>
+        <p id="api-config-status" class="status"></p>
+      </section>
+
+      <section class="columns">
+        <article class="card">
+          <h2>Healthcheck</h2>
+          <button id="health-btn" type="button">Consultar /health</button>
+          <pre id="health-output" class="output"></pre>
+        </article>
+
+        <article class="card">
+          <h2>Calculo Fiscal</h2>
+          <form id="fiscal-form" class="form-grid">
+            <label>Invoice ID <input name="invoice_id" value="INV-001" required /></label>
+            <label>
+              Pais
+              <select name="country_code">
+                <option value="DO">DO</option>
+                <option value="MX">MX</option>
+              </select>
+            </label>
+            <label>Subtotal <input name="subtotal" type="number" min="0" step="0.01" value="1000" required /></label>
+            <button type="submit">Calcular impuesto</button>
+          </form>
+          <pre id="fiscal-output" class="output"></pre>
+        </article>
+      </section>
+
+      <section class="card">
+        <h2>Calculo Nomina</h2>
+        <form id="payroll-form" class="form-grid two-cols">
+          <label>Empleado ID <input name="employee_id" value="EMP-UI-1" required /></label>
+          <label>Nombre <input name="full_name" value="Usuario Frontend" required /></label>
+          <label>Monto salario <input name="salary_amount" type="number" min="0" step="0.01" value="30000" required /></label>
+          <label>Moneda <input name="currency" value="DOP" required /></label>
+          <label>
+            Periodicidad
+            <select name="periodicity">
+              <option value="monthly">monthly</option>
+              <option value="biweekly">biweekly</option>
+              <option value="hourly">hourly</option>
+            </select>
+          </label>
+          <label>Horas trabajadas (si hourly) <input name="worked_hours" type="number" min="0" step="0.01" /></label>
+          <div class="line-group" id="tax-rules-group">
+            <div class="line-group-header">
+              <h3>Impuestos</h3>
+              <button type="button" class="ghost" data-add-line="tax">+ Agregar impuesto</button>
+            </div>
+            <div id="tax-lines"></div>
+          </div>
+          <div class="line-group" id="withholding-rules-group">
+            <div class="line-group-header">
+              <h3>Retenciones</h3>
+              <button type="button" class="ghost" data-add-line="withholding">+ Agregar retencion</button>
+            </div>
+            <div id="withholding-lines"></div>
+          </div>
+          <div class="line-group two-col-span" id="bonus-rules-group">
+            <div class="line-group-header">
+              <h3>Bonos</h3>
+              <button type="button" class="ghost" data-add-line="bonus">+ Agregar bono</button>
+            </div>
+            <div id="bonus-lines"></div>
+          </div>
+          <label class="checkbox">
+            <input name="persist" type="checkbox" />
+            Persistir corrida
+          </label>
+          <button type="submit">Calcular nomina</button>
+        </form>
+        <pre id="payroll-output" class="output"></pre>
+      </section>
+
+      <section class="card">
+        <h2>Historial de Nomina</h2>
+        <form id="history-form" class="form-grid">
+          <label>Empleado ID <input name="employee_id" value="EMP-UI-1" required /></label>
+          <label>Limite <input name="limit" type="number" min="1" value="10" /></label>
+          <button type="submit">Consultar historial</button>
+        </form>
+        <pre id="history-output" class="output"></pre>
+      </section>
+
+      <section class="columns">
+        <article class="card">
+          <h2>Movimiento de Inventario</h2>
+          <form id="inventory-move-form" class="form-grid">
+            <label>SKU <input name="sku" value="SKU-UI-1" required /></label>
+            <label>
+              Tipo
+              <select name="movement_type">
+                <option value="inbound">inbound</option>
+                <option value="outbound">outbound</option>
+                <option value="adjustment">adjustment</option>
+              </select>
+            </label>
+            <label>Cantidad <input name="quantity" type="number" step="0.01" value="1" required /></label>
+            <label>Motivo <input name="reason" value="Movimiento manual" /></label>
+            <button type="submit">Aplicar movimiento</button>
+          </form>
+          <pre id="inventory-move-output" class="output"></pre>
+        </article>
+
+        <article class="card">
+          <h2>Consulta de Stock</h2>
+          <form id="inventory-snapshot-form" class="form-grid">
+            <label>SKU <input name="sku" value="SKU-UI-1" required /></label>
+            <button type="submit">Consultar stock</button>
+          </form>
+          <pre id="inventory-snapshot-output" class="output"></pre>
+        </article>
+      </section>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>

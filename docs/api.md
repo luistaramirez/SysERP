@@ -333,6 +333,214 @@ Respuesta 200:
 }
 ```
 
+## 11) Administracion de roles
+
+Endpoint listado: `GET /api/admin/roles`
+
+Endpoint crear: `POST /api/admin/roles`
+
+Endpoint actualizar: `PUT /api/admin/roles/<role_id>`
+
+Endpoint eliminar: `DELETE /api/admin/roles/<role_id>`
+
+Request crear/actualizar:
+
+```json
+{
+  "name": "Administrador",
+  "permissions": ["users.read", "users.write", "roles.write"]
+}
+```
+
+## 12) Administracion de usuarios
+
+Endpoint listado: `GET /api/admin/users`
+
+Endpoint crear: `POST /api/admin/users`
+
+Endpoint actualizar: `PUT /api/admin/users/<user_id>`
+
+Endpoint eliminar: `DELETE /api/admin/users/<user_id>`
+
+Endpoint activar/desactivar: `POST /api/admin/users/<user_id>/active`
+
+Request crear/actualizar:
+
+```json
+{
+  "full_name": "Ana Perez",
+  "email": "ana@empresa.com",
+  "status": "active",
+  "active": true,
+  "role_ids": ["uuid-role-1"]
+}
+```
+
+Request activar/desactivar:
+
+```json
+{
+  "active": false
+}
+```
+
+## 13) Cuentas por cobrar - asignacion de ruta
+
+Endpoint: `POST /api/ar/customers/route`
+
+Headers requeridos en todos los endpoints `api/ar/*`:
+
+- `X-User-Id: <user_id>`
+
+Permisos requeridos por seguridad:
+
+- Proceso: `ar.<proceso>.<accion>` (ej. `ar.documents.write`).
+- Empresa: `ar.company.<company_id>` o wildcard (`ar.company.*`).
+- Sucursal: `ar.branch.<branch_id>` o wildcard (`ar.branch.*`).
+- Tipo de documento (cuando aplica): `ar.document_type.<document_type>`.
+
+Control por modulo (opcional):
+
+- Activar con `SYSERP_ENFORCE_MODULE_SECURITY=1`.
+- Requiere `X-User-Id` para endpoints de Fiscal/Reportes/Ventas/Inventario/Nomina.
+- Permisos por endpoint:
+- `fiscal.compute`
+- `reports.export`
+- `sales.invoices.print`
+- `accounting.inventory.read`
+- `accounting.inventory.write`
+- `hr.payroll.calculate`
+- `hr.payroll.history.read`
+- `hr.payroll.receipt`
+- `hr.payroll.receipt.read`
+
+Seed recomendado para arrancar seguridad AR:
+
+```powershell
+python -m syserp.admin.seed_ar_security --db-path syserp_admin.db --user-full-name "Ana Cobros" --user-email "ana.cobros@empresa.com"
+```
+
+Request:
+
+```json
+{
+  "customer_id": "CUST-001",
+  "seller_id": "SELL-01",
+  "route_group": "NORTE",
+  "route_id": "R-01",
+  "visit_day": "monday",
+  "visit_order": 2,
+  "zone": "N1",
+  "customer_type": "retail"
+}
+```
+
+## 14) Cuentas por cobrar - documentos
+
+Endpoint crear: `POST /api/ar/documents`
+
+Endpoint documentos al cobro: `GET /api/ar/documents/collection`
+
+Request crear:
+
+```json
+{
+  "document_type": "invoice",
+  "company_id": "EMP-01",
+  "branch_id": "SUC-01",
+  "customer_id": "CUST-001",
+  "seller_id": "SELL-01",
+  "route_id": "R-01",
+  "issue_date": "2026-02-01",
+  "due_date": "2026-02-15",
+  "amount": 1500,
+  "fiscal_code": "E310000010",
+  "notes": "Factura de servicios"
+}
+```
+
+`document_type` soportado:
+
+- `invoice`
+- `debit_note`
+- `credit_note`
+
+## 15) Cuentas por cobrar - pagos, saldo a favor y control de cobradores
+
+Endpoint pago: `POST /api/ar/payments`
+
+Endpoint aplicar saldo a favor: `POST /api/ar/credits/apply`
+
+Endpoint balance de saldo a favor: `GET /api/ar/credits/<customer_id>`
+
+Endpoint control de documentos por cobrador: `GET /api/ar/collectors/<collector_id>/documents`
+
+Request pago:
+
+```json
+{
+  "document_id": "uuid",
+  "amount": 1200,
+  "payment_method": "cash",
+  "collector_id": "COLL-01",
+  "bank_deposit": true
+}
+```
+
+Notas:
+
+- Si `amount` supera el pendiente, el excedente pasa a saldo a favor del cliente.
+- Si `bank_deposit=true`, la respuesta incluye `bank_deposit_id`.
+
+## 16) Cuentas por cobrar - cheques futuros y devueltos
+
+Endpoint registrar cheque futuro: `POST /api/ar/checks/future`
+
+Endpoint aplicar cheques vencidos: `POST /api/ar/checks/future/apply`
+
+Endpoint registrar cheque devuelto: `POST /api/ar/checks/bounced`
+
+Request cheque futuro:
+
+```json
+{
+  "customer_id": "CUST-001",
+  "document_id": "uuid",
+  "amount": 500,
+  "check_number": "CHK-001",
+  "due_on": "2026-03-01"
+}
+```
+
+## 17) Cuentas por cobrar - facturacion programada, antiguedad y comisiones
+
+Endpoint facturacion programada: `POST /api/ar/billing/schedule`
+
+Endpoint antiguedad de saldos: `GET /api/ar/aging?as_of=2026-03-20`
+
+Endpoint comisiones: `POST /api/ar/commissions/calculate`
+
+Endpoint sync maestro clientes: `POST /api/ar/customers/sync`
+
+Endpoint auditoria del modulo: `GET /api/ar/audit?limit=100`
+
+Request comisiones:
+
+```json
+{
+  "method": "collected_amount",
+  "rate": 0.1,
+  "seller_id": "SELL-01",
+  "collector_id": "COLL-01"
+}
+```
+
+`method` soportado:
+
+- `collected_amount`
+- `fixed_per_receipt`
+- `mixed`
+
 ## Migraciones de nomina (DB)
 
 No es endpoint HTTP. Es soporte de infraestructura:
@@ -353,6 +561,28 @@ python -m syserp.hr.migrate_payroll --db postgresql
 
 ```powershell
 python -m syserp.hr.migrate_payroll --db mysql
+```
+
+## Migraciones de cuentas por cobrar (DB)
+
+No es endpoint HTTP. Es soporte de infraestructura:
+
+1. SQLite:
+
+```powershell
+python -m syserp.ar.migrate_ar --db sqlite --sqlite-path syserp_ar.db
+```
+
+2. PostgreSQL (imprime SQL):
+
+```powershell
+python -m syserp.ar.migrate_ar --db postgresql
+```
+
+3. MySQL (imprime SQL):
+
+```powershell
+python -m syserp.ar.migrate_ar --db mysql
 ```
 
 ## Errores comunes

@@ -6,6 +6,27 @@ Base empresarial modular en Python para ventas, RRHH, contabilidad y cumplimient
 
 - Core: configuracion multi-base de datos, conexion desacoplada, auditoria legal.
 - Ventas: facturacion, multi-divisa y base para facturacion electronica.
+- Cuentas por cobrar:
+  - Seguridad por empresa, sucursal, proceso y tipo de documento.
+  - Reportes y estadisticas por vendedor, zona, grupo de ruta, ruta, tipo de cliente y cliente.
+  - Auditoria de transacciones del modulo.
+  - Enrutamiento de clientes por vendedor, ruta, dia de visita y orden logico.
+  - Digitalizacion del expediente de clientes.
+  - Facturacion programada por cliente y periodo.
+  - Control de entrega de recibos de ingreso a vendedores y cobradores.
+  - Manejo de diferentes tipos contables de clientes.
+  - Control de cheques devueltos y cheques futuristas.
+  - Control de secuencia de documentos.
+  - Deposito bancario al registrar pagos de clientes.
+  - Aplicacion de documentos con saldo a favor.
+  - Generacion automatica de saldos menores por ajustar.
+  - Carga de analisis de antiguedad de saldos a Excel.
+  - Calculo de comisiones a vendedores y cobradores por diferentes metodos.
+  - Reportes de documentos al cobro.
+  - Sincronizacion del maestro de clientes entre empresas relacionadas.
+  - Interfaz con los modulos de Banco y Contabilidad.
+  - Envio de documentos eNCF a la DGII (E33 nota de debito y E34 nota de credito electronica).
+  - Financiera: tipos de financiamiento, impresion de pagares, cuotas quincenales/mensuales/anuales, calculo de atraso, cargo por mora e impresion de acto notarial.
 - RRHH: empleados, puestos, salarios y base para nomina.
 - Nomina: mensual, quincenal y por hora; con impuestos, retenciones y amonestaciones.
 - Contabilidad: asientos, costos, inventario contable y cierre mensual/anual.
@@ -69,6 +90,7 @@ Notas:
 - Mantener backend y frontend ejecutandose en procesos separados.
 - El frontend usa por defecto `http://127.0.0.1:5000` como API.
 - En nomina, el frontend permite agregar multiples impuestos, retenciones y bonos.
+- El frontend incluye modulo de administracion de usuarios y roles conectado a API backend (`/api/admin/*`).
 - Si necesitas restringir CORS en backend, define `SYSERP_CORS_ORIGIN` (por ejemplo `http://127.0.0.1:5500`).
 
 Subir ambos (backend + frontend) con un comando:
@@ -149,6 +171,46 @@ Scripts SQL disponibles:
 - `db/migrations/payroll_postgresql.sql`
 - `db/migrations/payroll_mysql.sql`
 
+## Migracion de cuentas por cobrar por motor de base de datos
+
+Inicializar esquema SQLite:
+
+```powershell
+python -m syserp.ar.migrate_ar --db sqlite --sqlite-path syserp_ar.db
+```
+
+Generar SQL para PostgreSQL:
+
+```powershell
+python -m syserp.ar.migrate_ar --db postgresql
+```
+
+Generar SQL para MySQL:
+
+```powershell
+python -m syserp.ar.migrate_ar --db mysql
+```
+
+Scripts SQL disponibles:
+
+- `db/migrations/ar_sqlite.sql`
+- `db/migrations/ar_postgresql.sql`
+- `db/migrations/ar_mysql.sql`
+
+## Seed inicial de seguridad AR
+
+Crear/actualizar rol base de CxC:
+
+```powershell
+python -m syserp.admin.seed_ar_security --db-path syserp_admin.db
+```
+
+Crear/actualizar rol base de CxC y usuario operativo:
+
+```powershell
+python -m syserp.admin.seed_ar_security --db-path syserp_admin.db --user-full-name "Ana Cobros" --user-email "ana.cobros@empresa.com"
+```
+
 ## API principal
 
 - Healthcheck: `GET /health`
@@ -159,8 +221,16 @@ Scripts SQL disponibles:
 - Recibo de pago: `POST /api/hr/payroll/receipt`
 - Historial nomina: `GET /api/hr/payroll/history/<employee_id>`
 - Descarga recibo firmado: `GET /api/hr/payroll/receipts/<receipt_id>`
+- Roles: `GET/POST /api/admin/roles`, `PUT/DELETE /api/admin/roles/<role_id>`
+- Usuarios: `GET/POST /api/admin/users`, `PUT/DELETE /api/admin/users/<user_id>`
+- Activar/desactivar usuario: `POST /api/admin/users/<user_id>/active`
 - Movimiento inventario: `POST /api/accounting/inventory/move`
 - Stock por SKU: `GET /api/accounting/inventory/<sku>`
+- Asignacion de ruta de clientes: `POST /api/ar/customers/route`
+- Documentos de CxC: `POST /api/ar/documents`
+- Pago de documentos CxC: `POST /api/ar/payments`
+- Antiguedad de saldos CxC: `GET /api/ar/aging`
+- Comisiones CxC: `POST /api/ar/commissions/calculate`
 
 Ejemplos completos en `docs/api.md`.
 
@@ -186,3 +256,5 @@ Ejemplos completos en `docs/api.md`.
 - Persistencia disponible en dos modos:
 - Por defecto: SQLite directo.
 - Recomendado para produccion: `SYSERP_DB_URL` con ORM + migraciones versionadas para SQLite, PostgreSQL y MySQL.
+- Cuentas por cobrar persiste en SQLite via `SYSERP_AR_DB_PATH` (default: `syserp_ar.db`) y requiere `X-User-Id` para endpoints `/api/ar/*` segun permisos de roles.
+- Control de acceso por modulo disponible para Fiscal/Reportes/Ventas/Inventario/Nomina con `SYSERP_ENFORCE_MODULE_SECURITY=1` y permisos por rol (`fiscal.*`, `reports.*`, `sales.*`, `accounting.inventory.*`, `hr.payroll.*` o permisos granulares).

@@ -5,10 +5,13 @@ from decimal import Decimal
 from io import BytesIO
 import json
 import os
+from collections.abc import Iterable
 
 from flask import Flask, jsonify, request, send_file
 
 from syserp.accounting import InventoryService
+from syserp.admin import SQLiteAdminRepository
+from syserp.ar import AccountsReceivableService, SQLiteAccountsReceivableRepository
 from syserp.fiscal.engine import CountryTaxSelector, FiscalInvoicePayload
 from syserp.fiscal.implementations import DominicanRepublicTaxEngine, MexicoTaxEngine
 from syserp.hr import (
@@ -32,6 +35,18 @@ from syserp.sales import (
     PartyTaxProfile,
 )
 
+MODULE_ENDPOINT_PERMISSIONS: dict[str, str] = {
+    "compute_fiscal": "fiscal.compute",
+    "export_report": "reports.export",
+    "print_invoice": "sales.invoices.print",
+    "apply_inventory_movement": "accounting.inventory.write",
+    "get_inventory_snapshot": "accounting.inventory.read",
+    "calculate_payroll": "hr.payroll.calculate",
+    "payroll_history": "hr.payroll.history.read",
+    "payroll_receipt": "hr.payroll.receipt",
+    "download_receipt": "hr.payroll.receipt.read",
+}
+
 
 def create_app() -> Flask:
     app = Flask(__name__)
@@ -40,16 +55,40 @@ def create_app() -> Flask:
     invoice_print_service = InvoicePrintService()
     payroll_service = PayrollService()
     inventory_service = InventoryService()
+    ar_repo = _build_ar_repository()
+    ar_repo.init_schema()
+    ar_service = AccountsReceivableService(repository=ar_repo)
     payroll_repo = _build_payroll_repository()
     payroll_repo.init_schema()
+    admin_repo = _build_admin_repository()
+    admin_repo.init_schema()
+    enforce_module_security = _is_truthy(os.getenv("SYSERP_ENFORCE_MODULE_SECURITY", "0"))
     cors_origin = os.getenv("SYSERP_CORS_ORIGIN", "*")
 
     @app.after_request
     def add_cors_headers(response: object) -> object:
         response.headers["Access-Control-Allow-Origin"] = cors_origin
-        response.headers["Access-Control-Allow-Methods"] = "GET,POST,OPTIONS"
-        response.headers["Access-Control-Allow-Headers"] = "Content-Type,Authorization"
+        response.headers["Access-Control-Allow-Methods"] = "GET,POST,PUT,DELETE,OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = (
+            "Content-Type,Authorization,X-User-Id,X-Company-Id,X-Branch-Id"
+        )
         return response
+
+    @app.before_request
+    def enforce_module_permissions() -> tuple[object, int] | None:
+        if request.path.startswith("/api/ar/"):
+            return None
+        endpoint = request.endpoint or ""
+        if endpoint in {"", "index", "health", "api_options", "static"}:
+            return None
+        required_permission = MODULE_ENDPOINT_PERMISSIONS.get(endpoint)
+        if required_permission is None:
+            return None
+        return _ensure_module_access(
+            admin_repo=admin_repo,
+            required_permission=required_permission,
+            enforce=enforce_module_security,
+        )
 
     @app.get("/")
     def index() -> tuple[dict[str, object], int]:
@@ -63,8 +102,17 @@ def create_app() -> Flask:
                 "invoices_print": "/api/invoices/print",
                 "inventory_movement": "/api/accounting/inventory/move",
                 "inventory_snapshot": "/api/accounting/inventory/<sku>",
+                "ar_route_assignment": "/api/ar/customers/route",
+                "ar_documents": "/api/ar/documents",
+                "ar_payments": "/api/ar/payments",
+                "ar_apply_credit": "/api/ar/credits/apply",
+                "ar_future_checks": "/api/ar/checks/future",
+                "ar_aging": "/api/ar/aging",
+                "ar_commissions": "/api/ar/commissions/calculate",
                 "payroll_calculate": "/api/hr/payroll/calculate",
                 "payroll_receipt": "/api/hr/payroll/receipt",
+                "admin_roles": "/api/admin/roles",
+                "admin_users": "/api/admin/users",
             },
         }, 200
 
@@ -232,6 +280,111 @@ def create_app() -> Flask:
             200,
         )
 
+    @app.get("/api/admin/roles")
+    def list_roles() -> tuple[object, int]:
+        roles = admin_repo.list_roles()
+        return jsonify([_role_as_dict(role) for role in roles]), 200
+
+    @app.post("/api/admin/roles")
+    def create_role() -> tuple[object, int]:
+        payload = request.get_json(force=True)
+        try:
+            role = admin_repo.create_role(
+                name=str(payload["name"]),
+                permissions=[str(permission) for permission in payload.get("permissions", [])],
+                role_id=str(payload.get("role_id", "")).strip() or None,
+            )
+        except (KeyError, ValueError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify(_role_as_dict(role)), 201
+
+    @app.put("/api/admin/roles/<role_id>")
+    def update_role(role_id: str) -> tuple[object, int]:
+        payload = request.get_json(force=True)
+        try:
+            role = admin_repo.update_role(
+                role_id=role_id,
+                name=str(payload["name"]),
+                permissions=[str(permission) for permission in payload.get("permissions", [])],
+            )
+        except KeyError as exc:
+            return jsonify({"error": str(exc)}), 400
+        except ValueError as exc:
+            status = 404 if str(exc) == "Role not found" else 400
+            return jsonify({"error": str(exc)}), status
+        return jsonify(_role_as_dict(role)), 200
+
+    @app.delete("/api/admin/roles/<role_id>")
+    def delete_role(role_id: str) -> tuple[object, int]:
+        try:
+            admin_repo.delete_role(role_id)
+        except ValueError as exc:
+            status = 404 if str(exc) == "Role not found" else 400
+            return jsonify({"error": str(exc)}), status
+        return "", 204
+
+    @app.get("/api/admin/users")
+    def list_users() -> tuple[object, int]:
+        users = admin_repo.list_users()
+        return jsonify([_user_as_dict(user) for user in users]), 200
+
+    @app.post("/api/admin/users")
+    def create_user() -> tuple[object, int]:
+        payload = request.get_json(force=True)
+        try:
+            user = admin_repo.create_user(
+                full_name=str(payload["full_name"]),
+                email=str(payload["email"]),
+                status=str(payload.get("status", "active")),
+                active=bool(payload.get("active", True)),
+                role_ids=[str(role_id) for role_id in payload.get("role_ids", [])],
+                user_id=str(payload.get("user_id", "")).strip() or None,
+            )
+        except (KeyError, ValueError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify(_user_as_dict(user)), 201
+
+    @app.put("/api/admin/users/<user_id>")
+    def update_user(user_id: str) -> tuple[object, int]:
+        payload = request.get_json(force=True)
+        try:
+            user = admin_repo.update_user(
+                user_id=user_id,
+                full_name=str(payload["full_name"]),
+                email=str(payload["email"]),
+                status=str(payload.get("status", "active")),
+                active=bool(payload.get("active", True)),
+                role_ids=[str(role_id) for role_id in payload.get("role_ids", [])],
+            )
+        except KeyError as exc:
+            return jsonify({"error": str(exc)}), 400
+        except ValueError as exc:
+            status = 404 if str(exc) == "User not found" else 400
+            return jsonify({"error": str(exc)}), status
+        return jsonify(_user_as_dict(user)), 200
+
+    @app.post("/api/admin/users/<user_id>/active")
+    def set_user_active(user_id: str) -> tuple[object, int]:
+        payload = request.get_json(force=True)
+        try:
+            user = admin_repo.set_user_active(
+                user_id=user_id,
+                active=bool(payload.get("active", True)),
+            )
+        except ValueError as exc:
+            status = 404 if str(exc) == "User not found" else 400
+            return jsonify({"error": str(exc)}), status
+        return jsonify(_user_as_dict(user)), 200
+
+    @app.delete("/api/admin/users/<user_id>")
+    def delete_user(user_id: str) -> tuple[object, int]:
+        try:
+            admin_repo.delete_user(user_id)
+        except ValueError as exc:
+            status = 404 if str(exc) == "User not found" else 400
+            return jsonify({"error": str(exc)}), status
+        return "", 204
+
     @app.get("/api/accounting/inventory/<sku>")
     def get_inventory_snapshot(sku: str) -> tuple[object, int]:
         try:
@@ -257,6 +410,333 @@ def create_app() -> Flask:
             ),
             200,
         )
+
+    @app.post("/api/ar/customers/route")
+    def assign_customer_route() -> tuple[object, int]:
+        payload = request.get_json(force=True)
+        auth_error = _ensure_ar_access(
+            admin_repo=admin_repo,
+            required_process="ar.routing.write",
+            company_id=payload.get("company_id"),
+            branch_id=payload.get("branch_id"),
+        )
+        if auth_error is not None:
+            return auth_error
+        try:
+            assignment = ar_service.assign_route(
+                customer_id=str(payload["customer_id"]),
+                seller_id=str(payload["seller_id"]),
+                route_group=str(payload.get("route_group", "GENERAL")),
+                route_id=str(payload["route_id"]),
+                visit_day=str(payload["visit_day"]),
+                visit_order=int(payload["visit_order"]),
+                zone=str(payload.get("zone", "")),
+                customer_type=str(payload.get("customer_type", "general")),
+            )
+        except (KeyError, ValueError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify(assignment.as_dict()), 200
+
+    @app.post("/api/ar/documents")
+    def create_ar_document() -> tuple[object, int]:
+        payload = request.get_json(force=True)
+        auth_error = _ensure_ar_access(
+            admin_repo=admin_repo,
+            required_process="ar.documents.write",
+            company_id=payload.get("company_id"),
+            branch_id=payload.get("branch_id"),
+            document_type=payload.get("document_type"),
+        )
+        if auth_error is not None:
+            return auth_error
+        try:
+            document = ar_service.create_document(
+                document_type=str(payload["document_type"]),
+                company_id=str(payload["company_id"]),
+                branch_id=str(payload["branch_id"]),
+                customer_id=str(payload["customer_id"]),
+                issue_date=date.fromisoformat(str(payload["issue_date"])),
+                due_date=date.fromisoformat(str(payload["due_date"])),
+                amount=Decimal(str(payload["amount"])),
+                seller_id=str(payload.get("seller_id", "")),
+                route_id=str(payload.get("route_id", "")),
+                customer_type=str(payload.get("customer_type", "general")),
+                zone=str(payload.get("zone", "")),
+                fiscal_code=str(payload.get("fiscal_code", "")),
+                notes=str(payload.get("notes", "")),
+            )
+        except (KeyError, ValueError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify(document.as_dict()), 201
+
+    @app.get("/api/ar/documents/collection")
+    def list_documents_for_collection() -> tuple[object, int]:
+        auth_error = _ensure_ar_access(
+            admin_repo=admin_repo,
+            required_process="ar.collection.read",
+            company_id=request.args.get("company_id"),
+            branch_id=request.args.get("branch_id"),
+        )
+        if auth_error is not None:
+            return auth_error
+        return jsonify(ar_service.get_collection_documents()), 200
+
+    @app.post("/api/ar/payments")
+    def apply_ar_payment() -> tuple[object, int]:
+        payload = request.get_json(force=True)
+        try:
+            existing_document = ar_service.document_by_id(str(payload["document_id"]))
+        except (KeyError, ValueError):
+            existing_document = {}
+        auth_error = _ensure_ar_access(
+            admin_repo=admin_repo,
+            required_process="ar.payments.write",
+            company_id=existing_document.get("company_id") or payload.get("company_id"),
+            branch_id=existing_document.get("branch_id") or payload.get("branch_id"),
+            document_type=existing_document.get("document_type"),
+        )
+        if auth_error is not None:
+            return auth_error
+        try:
+            receipt, document, over_payment = ar_service.apply_payment(
+                document_id=str(payload["document_id"]),
+                amount=Decimal(str(payload["amount"])),
+                payment_method=str(payload.get("payment_method", "cash")),
+                collector_id=str(payload.get("collector_id", "")),
+                bank_deposit=bool(payload.get("bank_deposit", False)),
+            )
+        except (KeyError, ValueError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        return (
+            jsonify(
+                {
+                    "receipt": receipt.as_dict(),
+                    "document": document.as_dict(),
+                    "over_payment_credit": str(over_payment),
+                }
+            ),
+            200,
+        )
+
+    @app.post("/api/ar/credits/apply")
+    def apply_ar_credit() -> tuple[object, int]:
+        payload = request.get_json(force=True)
+        try:
+            existing_document = ar_service.document_by_id(str(payload["document_id"]))
+        except (KeyError, ValueError):
+            existing_document = {}
+        auth_error = _ensure_ar_access(
+            admin_repo=admin_repo,
+            required_process="ar.credits.write",
+            company_id=existing_document.get("company_id"),
+            branch_id=existing_document.get("branch_id"),
+            document_type=existing_document.get("document_type"),
+        )
+        if auth_error is not None:
+            return auth_error
+        try:
+            result = ar_service.apply_customer_credit(
+                customer_id=str(payload["customer_id"]),
+                document_id=str(payload["document_id"]),
+                amount=Decimal(str(payload["amount"])),
+            )
+        except (KeyError, ValueError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify(result), 200
+
+    @app.get("/api/ar/credits/<customer_id>")
+    def get_ar_credit(customer_id: str) -> tuple[object, int]:
+        auth_error = _ensure_ar_access(
+            admin_repo=admin_repo,
+            required_process="ar.credits.read",
+            company_id=request.args.get("company_id"),
+            branch_id=request.args.get("branch_id"),
+        )
+        if auth_error is not None:
+            return auth_error
+        return (
+            jsonify(
+                {
+                    "customer_id": customer_id.strip().upper(),
+                    "credit_balance": ar_service.customer_credit_balance(customer_id),
+                }
+            ),
+            200,
+        )
+
+    @app.post("/api/ar/checks/future")
+    def register_ar_future_check() -> tuple[object, int]:
+        payload = request.get_json(force=True)
+        try:
+            existing_document = ar_service.document_by_id(str(payload["document_id"]))
+        except (KeyError, ValueError):
+            existing_document = {}
+        auth_error = _ensure_ar_access(
+            admin_repo=admin_repo,
+            required_process="ar.checks.write",
+            company_id=existing_document.get("company_id"),
+            branch_id=existing_document.get("branch_id"),
+            document_type=existing_document.get("document_type"),
+        )
+        if auth_error is not None:
+            return auth_error
+        try:
+            check = ar_service.register_future_check(
+                customer_id=str(payload["customer_id"]),
+                document_id=str(payload["document_id"]),
+                amount=Decimal(str(payload["amount"])),
+                check_number=str(payload["check_number"]),
+                due_on=date.fromisoformat(str(payload["due_on"])),
+            )
+        except (KeyError, ValueError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify(check.as_dict()), 201
+
+    @app.post("/api/ar/checks/future/apply")
+    def apply_due_ar_future_checks() -> tuple[object, int]:
+        payload = request.get_json(force=True, silent=True) or {}
+        auth_error = _ensure_ar_access(
+            admin_repo=admin_repo,
+            required_process="ar.checks.apply",
+            company_id=payload.get("company_id"),
+            branch_id=payload.get("branch_id"),
+        )
+        if auth_error is not None:
+            return auth_error
+        as_of_raw = str(payload.get("as_of", date.today().isoformat()))
+        try:
+            checks = ar_service.apply_due_future_checks(as_of=date.fromisoformat(as_of_raw))
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify(checks), 200
+
+    @app.post("/api/ar/checks/bounced")
+    def register_ar_bounced_check() -> tuple[object, int]:
+        payload = request.get_json(force=True)
+        auth_error = _ensure_ar_access(
+            admin_repo=admin_repo,
+            required_process="ar.checks.bounced",
+            company_id=payload.get("company_id"),
+            branch_id=payload.get("branch_id"),
+        )
+        if auth_error is not None:
+            return auth_error
+        try:
+            bounced = ar_service.register_bounced_check(
+                check_id=str(payload["check_id"]),
+                reason=str(payload.get("reason", "returned")),
+            )
+        except (KeyError, ValueError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify(bounced.as_dict()), 200
+
+    @app.post("/api/ar/billing/schedule")
+    def schedule_ar_billing() -> tuple[object, int]:
+        payload = request.get_json(force=True)
+        auth_error = _ensure_ar_access(
+            admin_repo=admin_repo,
+            required_process="ar.billing.schedule",
+            company_id=payload.get("company_id"),
+            branch_id=payload.get("branch_id"),
+        )
+        if auth_error is not None:
+            return auth_error
+        try:
+            schedule = ar_service.schedule_billing(
+                customer_id=str(payload["customer_id"]),
+                period=str(payload["period"]),
+                amount=Decimal(str(payload["amount"])),
+                next_run_on=date.fromisoformat(str(payload["next_run_on"])),
+            )
+        except (KeyError, ValueError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify(schedule.as_dict()), 201
+
+    @app.get("/api/ar/aging")
+    def get_ar_aging() -> tuple[object, int]:
+        auth_error = _ensure_ar_access(
+            admin_repo=admin_repo,
+            required_process="ar.aging.read",
+            company_id=request.args.get("company_id"),
+            branch_id=request.args.get("branch_id"),
+        )
+        if auth_error is not None:
+            return auth_error
+        as_of_raw = request.args.get("as_of", date.today().isoformat())
+        try:
+            as_of = date.fromisoformat(str(as_of_raw))
+        except ValueError:
+            return jsonify({"error": "as_of must be ISO date"}), 400
+        rows = ar_service.aging_analysis(as_of=as_of)
+        return jsonify({"as_of": as_of.isoformat(), "rows": rows}), 200
+
+    @app.post("/api/ar/commissions/calculate")
+    def calculate_ar_commissions() -> tuple[object, int]:
+        payload = request.get_json(force=True)
+        auth_error = _ensure_ar_access(
+            admin_repo=admin_repo,
+            required_process="ar.commissions.calculate",
+            company_id=payload.get("company_id"),
+            branch_id=payload.get("branch_id"),
+        )
+        if auth_error is not None:
+            return auth_error
+        try:
+            result = ar_service.calculate_commissions(
+                method=str(payload["method"]),
+                rate=Decimal(str(payload.get("rate", "0"))),
+                seller_id=str(payload.get("seller_id", "")).strip() or None,
+                collector_id=str(payload.get("collector_id", "")).strip() or None,
+            )
+        except (KeyError, ValueError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify(result), 200
+
+    @app.post("/api/ar/customers/sync")
+    def sync_ar_customer_master() -> tuple[object, int]:
+        payload = request.get_json(force=True)
+        auth_error = _ensure_ar_access(
+            admin_repo=admin_repo,
+            required_process="ar.master.sync",
+            company_id=payload.get("company_id"),
+            branch_id=payload.get("branch_id"),
+        )
+        if auth_error is not None:
+            return auth_error
+        try:
+            result = ar_service.sync_customer_master(
+                customer_id=str(payload["customer_id"]),
+                company_ids=[str(item) for item in payload.get("company_ids", [])],
+            )
+        except (KeyError, ValueError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify(result), 200
+
+    @app.get("/api/ar/audit")
+    def list_ar_audit() -> tuple[object, int]:
+        auth_error = _ensure_ar_access(
+            admin_repo=admin_repo,
+            required_process="ar.audit.read",
+            company_id=request.args.get("company_id"),
+            branch_id=request.args.get("branch_id"),
+        )
+        if auth_error is not None:
+            return auth_error
+        limit = request.args.get("limit", default=100, type=int)
+        return jsonify(ar_service.list_audit_events(limit=limit)), 200
+
+    @app.get("/api/ar/collectors/<collector_id>/documents")
+    def list_ar_collector_control(collector_id: str) -> tuple[object, int]:
+        auth_error = _ensure_ar_access(
+            admin_repo=admin_repo,
+            required_process="ar.collector_control.read",
+            company_id=request.args.get("company_id"),
+            branch_id=request.args.get("branch_id"),
+        )
+        if auth_error is not None:
+            return auth_error
+        docs = ar_service.list_collector_document_control(collector_id=collector_id)
+        return jsonify({"collector_id": collector_id.strip().upper(), "documents": docs}), 200
 
     @app.post("/api/hr/payroll/calculate")
     def calculate_payroll() -> tuple[object, int]:
@@ -492,6 +972,28 @@ def _run_record_as_dict(run: object) -> dict[str, object]:
     }
 
 
+def _role_as_dict(role: object) -> dict[str, object]:
+    return {
+        "role_id": getattr(role, "role_id"),
+        "name": getattr(role, "name"),
+        "permissions": getattr(role, "permissions"),
+        "created_at": getattr(role, "created_at"),
+    }
+
+
+def _user_as_dict(user: object) -> dict[str, object]:
+    return {
+        "user_id": getattr(user, "user_id"),
+        "full_name": getattr(user, "full_name"),
+        "email": getattr(user, "email"),
+        "status": getattr(user, "status"),
+        "active": bool(getattr(user, "active")),
+        "role_ids": getattr(user, "role_ids"),
+        "created_at": getattr(user, "created_at"),
+        "updated_at": getattr(user, "updated_at"),
+    }
+
+
 def _build_payroll_repository() -> object:
     db_url = os.getenv("SYSERP_DB_URL", "").strip()
     if db_url:
@@ -503,6 +1005,88 @@ def _build_payroll_repository() -> object:
     return SQLitePayrollRepository(
         db_path=os.getenv("SYSERP_PAYROLL_DB_PATH", "syserp_payroll.db")
     )
+
+
+def _build_admin_repository() -> object:
+    return SQLiteAdminRepository(
+        db_path=os.getenv("SYSERP_ADMIN_DB_PATH", "syserp_admin.db")
+    )
+
+
+def _build_ar_repository() -> SQLiteAccountsReceivableRepository:
+    return SQLiteAccountsReceivableRepository(
+        db_path=os.getenv("SYSERP_AR_DB_PATH", "syserp_ar.db")
+    )
+
+
+def _is_truthy(value: str) -> bool:
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _ensure_module_access(
+    admin_repo: SQLiteAdminRepository,
+    required_permission: str,
+    enforce: bool,
+) -> tuple[object, int] | None:
+    if not enforce:
+        return None
+    user_id = request.headers.get("X-User-Id", "").strip()
+    if not user_id:
+        return jsonify({"error": "X-User-Id header is required"}), 401
+    permissions = admin_repo.permissions_for_user(user_id)
+    if not permissions:
+        return jsonify({"error": "User has no active permissions"}), 403
+    if not _permission_granted(permissions, required_permission):
+        return jsonify({"error": f"Missing permission: {required_permission}"}), 403
+    return None
+
+
+def _ensure_ar_access(
+    admin_repo: SQLiteAdminRepository,
+    required_process: str,
+    company_id: object | None = None,
+    branch_id: object | None = None,
+    document_type: object | None = None,
+) -> tuple[object, int] | None:
+    user_id = request.headers.get("X-User-Id", "").strip()
+    if not user_id:
+        return jsonify({"error": "X-User-Id header is required for AR endpoints"}), 401
+
+    permissions = admin_repo.permissions_for_user(user_id)
+    if not permissions:
+        return jsonify({"error": "User has no active permissions"}), 403
+
+    normalized = {item.strip().lower() for item in permissions if item.strip()}
+
+    if not _permission_granted(normalized, required_process):
+        return jsonify({"error": f"Missing process permission: {required_process}"}), 403
+
+    company = str(company_id or "").strip().lower()
+    branch = str(branch_id or "").strip().lower()
+    doc_type = str(document_type or "").strip().lower()
+
+    if company and not _permission_granted(normalized, f"ar.company.{company}"):
+        return jsonify({"error": f"Missing company permission: ar.company.{company}"}), 403
+    if branch and not _permission_granted(normalized, f"ar.branch.{branch}"):
+        return jsonify({"error": f"Missing branch permission: ar.branch.{branch}"}), 403
+    if doc_type and not _permission_granted(normalized, f"ar.document_type.{doc_type}"):
+        return jsonify({"error": f"Missing document type permission: ar.document_type.{doc_type}"}), 403
+
+    return None
+
+
+def _permission_granted(granted_permissions: Iterable[str], required: str) -> bool:
+    granted = set(granted_permissions)
+    if "*" in granted:
+        return True
+    required_key = required.strip().lower()
+    if required_key in granted:
+        return True
+    prefixes: list[str] = []
+    chunks = required_key.split(".")
+    for index in range(1, len(chunks)):
+        prefixes.append(".".join(chunks[:index]) + ".*")
+    return any(prefix in granted for prefix in prefixes)
 
 
 if __name__ == "__main__":

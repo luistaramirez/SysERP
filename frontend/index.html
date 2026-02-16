@@ -22,6 +22,7 @@
         <p class="subtitle">UI desacoplada para consumir el backend Flask por API REST.</p>
       </header>
 
+      <h2 class="module-title">Core y Fiscal</h2>
       <section class="card">
         <h2>Conexion API</h2>
         <form id="api-config-form" class="form-grid">
@@ -59,11 +60,133 @@
         </article>
       </section>
 
+      <h2 class="module-title">Seguridad</h2>
+      <section class="card">
+        <h2>Contexto de Seguridad Activo (AR)</h2>
+        <form id="active-auth-form" class="form-grid two-cols">
+          <label>Usuario activo
+            <select id="active-user-select"></select>
+          </label>
+          <label>Empresa activa <input id="active-company-id" value="EMP-01" /></label>
+          <label>Sucursal activa <input id="active-branch-id" value="SUC-01" /></label>
+        </form>
+        <p id="active-auth-status" class="status"></p>
+      </section>
+
+      <section class="columns">
+        <article class="card">
+          <h2>Administracion de Roles</h2>
+          <form id="role-form" class="form-grid">
+            <label>Nombre del rol <input name="name" placeholder="Administrador" required /></label>
+            <label>
+              Permisos (coma)
+              <input
+                name="permissions"
+                placeholder="users.read,users.write,roles.assign"
+                required
+              />
+            </label>
+            <button type="submit">Guardar rol</button>
+          </form>
+          <div id="roles-list" class="entity-list"></div>
+          <pre id="roles-output" class="output"></pre>
+        </article>
+
+        <article class="card">
+          <h2>Administracion de Usuarios</h2>
+          <form id="user-form" class="form-grid two-cols">
+            <label>Nombre completo <input name="full_name" placeholder="Ana Perez" required /></label>
+            <label>Email <input name="email" type="email" placeholder="ana@empresa.com" required /></label>
+            <label>Estado
+              <select name="status">
+                <option value="active">active</option>
+                <option value="inactive">inactive</option>
+                <option value="blocked">blocked</option>
+              </select>
+            </label>
+            <label>Roles asignados
+              <select name="role_ids" id="user-role-select" multiple size="4"></select>
+            </label>
+            <label class="checkbox">
+              <input name="active" type="checkbox" checked />
+              Activo
+            </label>
+            <button type="submit">Guardar usuario</button>
+          </form>
+          <div id="users-list" class="entity-list"></div>
+          <pre id="users-output" class="output"></pre>
+        </article>
+      </section>
+
+      <h2 class="module-title">Reportes</h2>
+      <section class="columns">
+        <article class="card">
+          <h2>Exportar Reporte</h2>
+          <form id="report-form" class="form-grid">
+            <label>Titulo <input name="title" value="Ventas Enero" required /></label>
+            <label>Archivo <input name="file_name" value="ventas_enero" required /></label>
+            <label>
+              Formato
+              <select name="format">
+                <option value="csv">csv</option>
+                <option value="xlsx">xlsx</option>
+                <option value="pdf">pdf</option>
+              </select>
+            </label>
+            <label>Columnas (coma) <input name="columns" value="invoice_id,cliente,total" required /></label>
+            <label>
+              Filas (JSON)
+              <textarea name="rows_json" rows="4">[{"invoice_id":"INV-001","cliente":"ACME","total":1000}]</textarea>
+            </label>
+            <button type="submit">Exportar archivo</button>
+          </form>
+          <pre id="report-output" class="output"></pre>
+        </article>
+      </section>
+
+      <h2 class="module-title">Ventas</h2>
+      <section class="columns">
+        <article class="card">
+          <h2>Impresion de Factura</h2>
+          <form id="invoice-form" class="form-grid two-cols">
+            <label>Formato
+              <select name="format">
+                <option value="pdf">pdf</option>
+                <option value="txt">txt</option>
+              </select>
+            </label>
+            <label>Logo path (opcional) <input name="logo_path" value="" /></label>
+            <label>Invoice ID <input name="invoice_id" value="FAC-1001" required /></label>
+            <label>Customer ID <input name="customer_id" value="C-001" required /></label>
+            <label>Pais <input name="country_code" value="DO" required /></label>
+            <label>Fecha emision <input name="issue_date" type="date" /></label>
+            <label>Tipo fiscal <input name="document_type" value="e-CF" /></label>
+            <label>Secuencia fiscal <input name="fiscal_sequence" value="E310000001" /></label>
+            <label class="two-col-span">Terminos pago <input name="payment_terms" value="Credito 30 dias" /></label>
+            <label>Emisor nombre <input name="issuer_name" value="Mi Empresa SRL" /></label>
+            <label>Emisor RNC <input name="issuer_tax_id" value="131000000" /></label>
+            <label>Cliente nombre <input name="customer_name" value="Cliente Demo" /></label>
+            <label>Cliente RNC <input name="customer_tax_id" value="101000000" /></label>
+            <label class="two-col-span">Linea SKU <input name="line_sku" value="A1" required /></label>
+            <label class="two-col-span">Linea descripcion <input name="line_description" value="Servicio contable" required /></label>
+            <label>Cantidad <input name="line_quantity" type="number" min="0" step="0.01" value="1" required /></label>
+            <label>Monto <input name="line_amount" type="number" min="0" step="0.01" value="1000" required /></label>
+            <label>Moneda <input name="line_currency" value="DOP" required /></label>
+            <button type="submit">Generar factura</button>
+          </form>
+          <pre id="invoice-output" class="output"></pre>
+        </article>
+      </section>
+
+      <h2 class="module-title">RRHH y Nomina</h2>
       <section class="card">
         <h2>Calculo Nomina</h2>
         <form id="payroll-form" class="form-grid two-cols">
           <label>Empleado ID <input name="employee_id" value="EMP-UI-1" required /></label>
           <label>Nombre <input name="full_name" value="Usuario Frontend" required /></label>
+          <label>Posicion ID <input name="position_id" value="POS-UI" required /></label>
+          <label>Cargo <input name="position_title" value="Analista" required /></label>
+          <label>Departamento <input name="department" value="Operaciones" required /></label>
           <label>Monto salario <input name="salary_amount" type="number" min="0" step="0.01" value="30000" required /></label>
           <label>Moneda <input name="currency" value="DOP" required /></label>
           <label>
@@ -71,6 +194,7 @@
             <select name="periodicity">
               <option value="monthly">monthly</option>
               <option value="biweekly">biweekly</option>
+              <option value="quincenal">quincenal</option>
               <option value="hourly">hourly</option>
             </select>
           </label>
@@ -89,12 +213,26 @@
             </div>
             <div id="withholding-lines"></div>
           </div>
-          <div class="line-group two-col-span" id="bonus-rules-group">
+          <div class="line-group" id="bonus-rules-group">
             <div class="line-group-header">
               <h3>Bonos</h3>
               <button type="button" class="ghost" data-add-line="bonus">+ Agregar bono</button>
             </div>
             <div id="bonus-lines"></div>
+          </div>
+          <div class="line-group" id="deduction-rules-group">
+            <div class="line-group-header">
+              <h3>Deducciones fijas</h3>
+              <button type="button" class="ghost" data-add-line="deduction">+ Agregar deduccion</button>
+            </div>
+            <div id="deduction-lines"></div>
+          </div>
+          <div class="line-group two-col-span" id="disciplinary-group">
+            <div class="line-group-header">
+              <h3>Amonestaciones</h3>
+              <button type="button" class="ghost" data-add-line="disciplinary">+ Agregar amonestacion</button>
+            </div>
+            <div id="disciplinary-lines"></div>
           </div>
           <label class="checkbox">
             <input name="persist" type="checkbox" />
@@ -103,6 +241,53 @@
           <button type="submit">Calcular nomina</button>
         </form>
         <pre id="payroll-output" class="output"></pre>
+      </section>
+
+      <section class="columns">
+        <article class="card">
+          <h2>Recibo de Nomina</h2>
+          <form id="receipt-form" class="form-grid two-cols">
+            <label>Formato
+              <select name="format">
+                <option value="pdf">pdf</option>
+                <option value="xlsx">xlsx</option>
+                <option value="csv">csv</option>
+                <option value="txt">txt</option>
+              </select>
+            </label>
+            <label>Archivo <input name="file_name" value="recibo_emp_ui_1" /></label>
+            <label>Run ID (opcional) <input name="run_id" /></label>
+            <label class="checkbox">
+              <input name="persist" type="checkbox" checked />
+              Persistir recibo
+            </label>
+            <label>Empleado ID <input name="employee_id" value="EMP-UI-1" required /></label>
+            <label>Nombre <input name="full_name" value="Usuario Frontend" required /></label>
+            <label>Monto salario <input name="salary_amount" type="number" min="0" step="0.01" value="30000" required /></label>
+            <label>Moneda <input name="currency" value="DOP" required /></label>
+            <label>
+              Periodicidad
+              <select name="periodicity">
+                <option value="monthly">monthly</option>
+                <option value="biweekly">biweekly</option>
+                <option value="quincenal">quincenal</option>
+                <option value="hourly">hourly</option>
+              </select>
+            </label>
+            <label>Horas trabajadas <input name="worked_hours" type="number" min="0" step="0.01" /></label>
+            <button type="submit">Generar recibo</button>
+          </form>
+          <pre id="receipt-output" class="output"></pre>
+        </article>
+
+        <article class="card">
+          <h2>Descarga Recibo por ID</h2>
+          <form id="receipt-download-form" class="form-grid">
+            <label>Receipt ID <input name="receipt_id" required /></label>
+            <button type="submit">Descargar recibo</button>
+          </form>
+          <pre id="receipt-download-output" class="output"></pre>
+        </article>
       </section>
 
       <section class="card">
@@ -115,6 +300,123 @@
         <pre id="history-output" class="output"></pre>
       </section>
 
+      <h2 class="module-title">Cuentas por Cobrar</h2>
+      <section class="columns">
+        <article class="card">
+          <h2>Enrutamiento de Clientes</h2>
+          <form id="ar-route-form" class="form-grid two-cols">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Cliente <input name="customer_id" value="CUST-001" required /></label>
+            <label>Vendedor <input name="seller_id" value="SELL-01" required /></label>
+            <label>Grupo ruta <input name="route_group" value="NORTE" required /></label>
+            <label>Ruta <input name="route_id" value="R-01" required /></label>
+            <label>Dia visita <input name="visit_day" value="monday" required /></label>
+            <label>Orden visita <input name="visit_order" type="number" min="1" value="1" required /></label>
+            <label>Zona <input name="zone" value="N1" /></label>
+            <label>Tipo cliente <input name="customer_type" value="retail" /></label>
+            <button type="submit">Guardar ruta</button>
+          </form>
+          <pre id="ar-route-output" class="output"></pre>
+        </article>
+
+        <article class="card">
+          <h2>Documento CxC</h2>
+          <form id="ar-document-form" class="form-grid two-cols">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Tipo
+              <select name="document_type">
+                <option value="invoice">invoice</option>
+                <option value="debit_note">debit_note</option>
+                <option value="credit_note">credit_note</option>
+              </select>
+            </label>
+            <label>Cliente <input name="customer_id" value="CUST-001" required /></label>
+            <label>Vendedor <input name="seller_id" value="SELL-01" /></label>
+            <label>Ruta <input name="route_id" value="R-01" /></label>
+            <label>Tipo cliente <input name="customer_type" value="retail" /></label>
+            <label>Zona <input name="zone" value="N1" /></label>
+            <label>Fecha emision <input name="issue_date" type="date" value="2026-02-01" required /></label>
+            <label>Fecha vencimiento <input name="due_date" type="date" value="2026-02-10" required /></label>
+            <label>Monto <input name="amount" type="number" min="0" step="0.01" value="1000" required /></label>
+            <label>eNCF <input name="fiscal_code" value="E310000100" /></label>
+            <label class="two-col-span">Notas <input name="notes" value="Documento demo" /></label>
+            <button type="submit">Crear documento</button>
+          </form>
+          <pre id="ar-document-output" class="output"></pre>
+        </article>
+      </section>
+
+      <section class="columns">
+        <article class="card">
+          <h2>Aplicar Pago</h2>
+          <form id="ar-payment-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Documento ID <input name="document_id" required /></label>
+            <label>Monto <input name="amount" type="number" min="0" step="0.01" value="500" required /></label>
+            <label>Metodo <input name="payment_method" value="cash" /></label>
+            <label>Cobrador <input name="collector_id" value="COLL-01" /></label>
+            <label class="checkbox">
+              <input name="bank_deposit" type="checkbox" checked />
+              Generar deposito bancario
+            </label>
+            <button type="submit">Aplicar pago</button>
+          </form>
+          <pre id="ar-payment-output" class="output"></pre>
+        </article>
+
+        <article class="card">
+          <h2>Cheque Futurista</h2>
+          <form id="ar-future-check-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Cliente <input name="customer_id" value="CUST-001" required /></label>
+            <label>Documento ID <input name="document_id" required /></label>
+            <label>Monto <input name="amount" type="number" min="0" step="0.01" value="300" required /></label>
+            <label>Numero cheque <input name="check_number" value="CHK-UI-1" required /></label>
+            <label>Fecha cobro <input name="due_on" type="date" value="2026-02-20" required /></label>
+            <button type="submit">Registrar cheque</button>
+          </form>
+          <pre id="ar-future-check-output" class="output"></pre>
+        </article>
+      </section>
+
+      <section class="columns">
+        <article class="card">
+          <h2>Antiguedad de Saldos</h2>
+          <form id="ar-aging-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" /></label>
+            <label>Fecha corte <input name="as_of" type="date" value="2026-03-20" required /></label>
+            <button type="submit">Consultar antiguedad</button>
+          </form>
+          <pre id="ar-aging-output" class="output"></pre>
+        </article>
+
+        <article class="card">
+          <h2>Comisiones</h2>
+          <form id="ar-commission-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" /></label>
+            <label>Metodo
+              <select name="method">
+                <option value="collected_amount">collected_amount</option>
+                <option value="fixed_per_receipt">fixed_per_receipt</option>
+                <option value="mixed">mixed</option>
+              </select>
+            </label>
+            <label>Tasa <input name="rate" type="number" step="0.01" value="0.1" required /></label>
+            <label>Vendedor (opcional) <input name="seller_id" value="SELL-01" /></label>
+            <label>Cobrador (opcional) <input name="collector_id" value="COLL-01" /></label>
+            <button type="submit">Calcular comision</button>
+          </form>
+          <pre id="ar-commission-output" class="output"></pre>
+        </article>
+      </section>
+
+      <h2 class="module-title">Inventario</h2>
       <section class="columns">
         <article class="card">
           <h2>Movimiento de Inventario</h2>
@@ -145,6 +447,6 @@
         </article>
       </section>
     </main>
-    <script src="./app.js"></script>
+    <script type="module" src="./main.js"></script>
   </body>
 </html>

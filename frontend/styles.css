@@ -95,6 +95,14 @@ h2 {
   font-size: 1.08rem;
 }
 
+.module-title {
+  margin: 18px 0 8px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.82rem;
+}
+
 .form-grid {
   display: grid;
   gap: 10px;
@@ -111,6 +119,7 @@ label {
   color: var(--muted);
 }
 
+textarea,
 input,
 select,
 button {
@@ -120,10 +129,17 @@ button {
   font: inherit;
 }
 
+textarea,
 input,
 select {
   background: #ffffff;
   color: var(--ink);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 94px;
+  font-family: var(--mono);
 }
 
 button {
@@ -176,6 +192,10 @@ button:hover {
   grid-template-columns: 1fr 140px auto;
 }
 
+.line-item.disciplinary {
+  grid-template-columns: 1fr 1fr 130px 130px 120px auto;
+}
+
 .line-item button {
   background: #f6f8f4;
   color: #27372d;
@@ -211,6 +231,7 @@ button:hover {
   overflow: auto;
   font-family: var(--mono);
   font-size: 0.82rem;
+  white-space: pre-wrap;
 }
 
 .status {
@@ -220,12 +241,67 @@ button:hover {
   color: var(--muted);
 }
 
+.entity-list {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.entity-item {
+  border: 1px solid var(--line);
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.entity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, #ffffff 75%, #e9f8f1 25%);
+  color: #1e3a2d;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 0.78rem;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-small {
+  padding: 6px 8px;
+  font-size: 0.8rem;
+}
+
+.btn-danger {
+  background: linear-gradient(105deg, #a32d2d, #c64040);
+}
+
+@media (max-width: 960px) {
+  .line-item.disciplinary {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 @media (max-width: 860px) {
   .columns,
-  .two-cols {
-    grid-template-columns: 1fr;
-  }
-
+  .two-cols,
   .line-item {
     grid-template-columns: 1fr;
   }

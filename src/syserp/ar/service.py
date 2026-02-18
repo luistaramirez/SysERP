@@ -6,7 +6,8 @@ from decimal import Decimal, ROUND_HALF_UP
 import json
 from uuid import uuid4
 
-from syserp.ar.persistence import SQLiteAccountsReceivableRepository
+from syserp.core import ModuleAuditRecord
+from syserp.ar.persistence import ArRepository
 
 
 @dataclass(slots=True, frozen=True)
@@ -173,34 +174,16 @@ class ScheduledBilling:
         }
 
 
-@dataclass(slots=True, frozen=True)
-class AuditEvent:
-    event_id: str
-    process: str
-    action: str
-    context: dict[str, object]
-    happened_at: str
-
-    def as_dict(self) -> dict[str, object]:
-        return {
-            "event_id": self.event_id,
-            "process": self.process,
-            "action": self.action,
-            "context": self.context,
-            "happened_at": self.happened_at,
-        }
-
-
 class AccountsReceivableService:
     """Servicio base de cuentas por cobrar orientado a API."""
 
-    def __init__(self, repository: SQLiteAccountsReceivableRepository | None = None) -> None:
+    def __init__(self, repository: ArRepository | None = None) -> None:
         self._repository = repository
         self._documents: dict[str, ReceivableDocument] = {}
         self._route_assignments: dict[str, RouteAssignment] = {}
         self._future_checks: dict[str, FutureCheck] = {}
         self._scheduled_billing: dict[str, ScheduledBilling] = {}
-        self._audit_events: list[AuditEvent] = []
+        self._audit_events: list[ModuleAuditRecord] = []
         self._receipts: list[PaymentReceipt] = []
         self._bounced_checks: list[BouncedCheck] = []
         self._customer_credit: dict[str, Decimal] = {}
@@ -742,7 +725,7 @@ class AccountsReceivableService:
         return document
 
     def _push_audit(self, process: str, action: str, context: dict[str, object]) -> None:
-        event = AuditEvent(
+        event = ModuleAuditRecord(
             event_id=str(uuid4()),
             process=process,
             action=action,
@@ -888,7 +871,7 @@ class AccountsReceivableService:
                 context = json.loads(raw_context)
             except ValueError:
                 context = {"raw": raw_context}
-            event = AuditEvent(
+            event = ModuleAuditRecord(
                 event_id=str(audit_row["event_id"]),
                 process=str(audit_row["process"]),
                 action=str(audit_row["action"]),

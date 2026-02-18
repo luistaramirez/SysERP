@@ -9,8 +9,11 @@ AR_DEFAULT_PERMISSIONS = [
     "fiscal.*",
     "reports.*",
     "sales.*",
+    "billing.*",
+    "is.*",
     "accounting.inventory.*",
     "hr.payroll.*",
+    "fa.*",
     "ar.routing.write",
     "ar.documents.write",
     "ar.collection.read",
@@ -29,6 +32,15 @@ AR_DEFAULT_PERMISSIONS = [
     "ar.company.*",
     "ar.branch.*",
     "ar.document_type.*",
+    "billing.company.*",
+    "billing.branch.*",
+    "billing.document_type.*",
+    "is.company.*",
+    "is.branch.*",
+    "is.document_type.*",
+    "fa.company.*",
+    "fa.branch.*",
+    "fa.document_type.*",
 ]
 
 

@@ -5,7 +5,28 @@ Base empresarial modular en Python para ventas, RRHH, contabilidad y cumplimient
 ## Modulos
 
 - Core: configuracion multi-base de datos, conexion desacoplada, auditoria legal.
-- Ventas: facturacion, multi-divisa y base para facturacion electronica.
+- Facturacion:
+  - Manejo de multiples listas de precios.
+  - Seguridad por empresa, sucursal, proceso y tipo de documento.
+  - Reportes y estadisticas por vendedor, zona, grupo de ruta, ruta, tipo de cliente y cliente.
+  - Auditoria de todas las transacciones.
+  - Interfaz con los modulos de Inventario, Cuentas por Cobrar y Contabilidad.
+  - Facturacion en diferentes monedas.
+  - Facturacion con cuotas.
+  - Control de secuencia de documentos.
+  - Facturacion de servicios.
+  - Control de impresion y reimpresion de documentos.
+  - Reportes de despacho de mercancia.
+  - Generacion de formatos 607 y 608 a Excel y TXT DGII.
+  - Anulacion automatica de documentos.
+  - Facturacion con Cotizacion, Pre-Factura y Conduce.
+  - Facturacion para punto de venta y convencional con NCF/eNCF.
+  - Envio de facturas eNCF a la DGII (E31, E32, E44, E45, E46).
+  - Envio de anulacion de eNCF no usados a la DGII.
+  - Manejo de fidelizacion de clientes.
+  - Manejo de transportistas y ficha de vehiculos.
+  - Reportes para distribucion de mercancia.
+  - Envio de facturas PDF por email a clientes.
 - Cuentas por cobrar:
   - Seguridad por empresa, sucursal, proceso y tipo de documento.
   - Reportes y estadisticas por vendedor, zona, grupo de ruta, ruta, tipo de cliente y cliente.
@@ -27,6 +48,39 @@ Base empresarial modular en Python para ventas, RRHH, contabilidad y cumplimient
   - Interfaz con los modulos de Banco y Contabilidad.
   - Envio de documentos eNCF a la DGII (E33 nota de debito y E34 nota de credito electronica).
   - Financiera: tipos de financiamiento, impresion de pagares, cuotas quincenales/mensuales/anuales, calculo de atraso, cargo por mora e impresion de acto notarial.
+- Activos fijos y diferidos:
+  - Seguridad por empresa, sucursal, proceso y tipo de documento.
+  - Auditoria de transacciones del modulo.
+  - Manejo de diferentes tipos contables de activos fijos.
+  - Control de secuencia de documentos.
+  - Salida de activos a inventario para facturacion.
+  - Metodo de depreciacion por categoria o linea recta.
+  - Historico de movimientos de activos.
+  - Registro de activos ya depreciados.
+  - Traslado de activos entre departamentos y responsables.
+  - Inventario de activos.
+  - Mejoras y revalorizacion de activos.
+  - Manejo de activos diferidos y gastos pagados por anticipado.
+  - Creacion de activos por lote.
+  - Carga de activos a Excel.
+- Inventario y suministro:
+  - Seguridad por empresa, sucursal, proceso y tipo de documento.
+  - Auditoria de todas las transacciones.
+  - Interfaz con los modulos de Cuentas por Pagar, Cuentas por Cobrar y Contabilidad.
+  - Reportes de existencia en pesos y en dolares.
+  - Control de secuencia de documentos.
+  - Devolucion de ventas con comprobantes fiscales/eNCF.
+  - Manejo de productos con serie.
+  - Transferencia de mercancia entre almacenes.
+  - Manejo de productos de Inventario, Suministro y Servicios.
+  - Reportes por producto, grupo, linea, sublinea y tipo contable de producto.
+  - Multiples empaques por producto.
+  - Productos ensamblados o combos.
+  - Entrada de produccion.
+  - Toma fisica de inventario con carga de conteo fisico desde Excel.
+  - Historico de conteo fisico.
+  - Envio de eNCF de compras a la DGII (E41).
+  - Envio de devolucion con eNCF a la DGII (E34).
 - RRHH: empleados, puestos, salarios y base para nomina.
 - Nomina: mensual, quincenal y por hora; con impuestos, retenciones y amonestaciones.
 - Contabilidad: asientos, costos, inventario contable y cierre mensual/anual.
@@ -197,6 +251,84 @@ Scripts SQL disponibles:
 - `db/migrations/ar_postgresql.sql`
 - `db/migrations/ar_mysql.sql`
 
+## Migracion de activos fijos y diferidos por motor de base de datos
+
+Inicializar esquema SQLite:
+
+```powershell
+python -m syserp.fa.migrate_fa --db sqlite --sqlite-path syserp_fa.db
+```
+
+Generar SQL para PostgreSQL:
+
+```powershell
+python -m syserp.fa.migrate_fa --db postgresql
+```
+
+Generar SQL para MySQL:
+
+```powershell
+python -m syserp.fa.migrate_fa --db mysql
+```
+
+Scripts SQL disponibles:
+
+- `db/migrations/fa_sqlite.sql`
+- `db/migrations/fa_postgresql.sql`
+- `db/migrations/fa_mysql.sql`
+
+## Migracion de facturacion por motor de base de datos
+
+Inicializar esquema SQLite:
+
+```powershell
+python -m syserp.billing.migrate_billing --db sqlite --sqlite-path syserp_billing.db
+```
+
+Generar SQL para PostgreSQL:
+
+```powershell
+python -m syserp.billing.migrate_billing --db postgresql
+```
+
+Generar SQL para MySQL:
+
+```powershell
+python -m syserp.billing.migrate_billing --db mysql
+```
+
+Scripts SQL disponibles:
+
+- `db/migrations/billing_sqlite.sql`
+- `db/migrations/billing_postgresql.sql`
+- `db/migrations/billing_mysql.sql`
+
+## Migracion de inventario y suministro por motor de base de datos
+
+Inicializar esquema SQLite:
+
+```powershell
+python -m syserp.isupply.migrate_isupply --db sqlite --sqlite-path syserp_is.db
+```
+
+Generar SQL para PostgreSQL:
+
+```powershell
+python -m syserp.isupply.migrate_isupply --db postgresql
+```
+
+Generar SQL para MySQL:
+
+```powershell
+python -m syserp.isupply.migrate_isupply --db mysql
+```
+
+Scripts SQL disponibles:
+
+- `db/migrations/isupply_sqlite.sql`
+- `db/migrations/isupply_postgresql.sql`
+- `db/migrations/isupply_mysql.sql`
+
 ## Seed inicial de seguridad AR
 
 Crear/actualizar rol base de CxC:
@@ -231,6 +363,28 @@ python -m syserp.admin.seed_ar_security --db-path syserp_admin.db --user-full-na
 - Pago de documentos CxC: `POST /api/ar/payments`
 - Antiguedad de saldos CxC: `GET /api/ar/aging`
 - Comisiones CxC: `POST /api/ar/commissions/calculate`
+- Activo fijo: crear activo `POST /api/fa/assets`
+- Activo fijo: crear activos por lote `POST /api/fa/assets/batch`
+- Activo fijo: depreciar `POST /api/fa/assets/<asset_id>/depreciation`
+- Activo fijo: revalorizar `POST /api/fa/assets/<asset_id>/revaluation`
+- Activo fijo: trasladar `POST /api/fa/assets/<asset_id>/transfer`
+- Activo fijo: salida a inventario `POST /api/fa/assets/<asset_id>/send-to-inventory`
+- Activo fijo: inventario `GET /api/fa/assets/inventory`
+- Activo fijo: exportacion a Excel/CSV/PDF `GET /api/fa/export/assets`
+- Facturacion: listas de precio `POST /api/billing/price-lists`
+- Facturacion: crear documento `POST /api/billing/documents`
+- Facturacion: imprimir/reimprimir `POST /api/billing/documents/<document_id>/print`
+- Facturacion: anular documento `POST /api/billing/documents/<document_id>/cancel`
+- Facturacion: envio eNCF a DGII `POST /api/billing/documents/<document_id>/send-dgii`
+- Facturacion: DGII 607 `GET /api/billing/dgii/607`
+- Facturacion: DGII 608 `GET /api/billing/dgii/608`
+- Inventario/Suministro: productos `POST /api/is/products`
+- Inventario/Suministro: movimientos `POST /api/is/movements`
+- Inventario/Suministro: transferencias `POST /api/is/transfers`
+- Inventario/Suministro: devoluciones `POST /api/is/returns`
+- Inventario/Suministro: reporte de existencia `GET /api/is/reports/stock`
+- Inventario/Suministro: conteo fisico `POST /api/is/physical-counts`
+- Inventario/Suministro: DGII E41/E34 `POST /api/is/dgii/purchases/encf`, `POST /api/is/dgii/returns/encf`
 
 Ejemplos completos en `docs/api.md`.
 
@@ -258,3 +412,14 @@ Ejemplos completos en `docs/api.md`.
 - Recomendado para produccion: `SYSERP_DB_URL` con ORM + migraciones versionadas para SQLite, PostgreSQL y MySQL.
 - Cuentas por cobrar persiste en SQLite via `SYSERP_AR_DB_PATH` (default: `syserp_ar.db`) y requiere `X-User-Id` para endpoints `/api/ar/*` segun permisos de roles.
 - Control de acceso por modulo disponible para Fiscal/Reportes/Ventas/Inventario/Nomina con `SYSERP_ENFORCE_MODULE_SECURITY=1` y permisos por rol (`fiscal.*`, `reports.*`, `sales.*`, `accounting.inventory.*`, `hr.payroll.*` o permisos granulares).
+- Seguridad de Administracion (`/api/admin/*`) bajo la misma bandera `SYSERP_ENFORCE_MODULE_SECURITY=1` con permisos `admin.roles.read|write` y `admin.users.read|write` (o `admin.*`).
+- Bootstrap controlado para primer administrador: si no existen usuarios y defines `SYSERP_ADMIN_BOOTSTRAP_TOKEN`, debes enviar `X-Bootstrap-Token` para crear el primer rol/usuario.
+- Activos fijos y diferidos persiste en SQLite via `SYSERP_FA_DB_PATH` (default: `syserp_fa.db`) y requiere `X-User-Id` en endpoints `/api/fa/*` con permisos `fa.*` por proceso/empresa/sucursal/tipo de documento.
+- Facturacion persiste en SQLite via `SYSERP_BILLING_DB_PATH` (default: `syserp_billing.db`) y requiere `X-User-Id` en endpoints `/api/billing/*` con permisos `billing.*` por proceso/empresa/sucursal/tipo de documento.
+- Inventario y suministro persiste en SQLite via `SYSERP_IS_DB_PATH` (default: `syserp_is.db`) y requiere `X-User-Id` en endpoints `/api/is/*` con permisos `is.*` por proceso/empresa/sucursal/tipo de documento.
+
+## Notas de seguridad y configuracion
+
+- **Cabecera `X-User-Id`**: En este proyecto la identidad del usuario se envia por cabecera HTTP (`X-User-Id`, opcionalmente `X-Company-Id`, `X-Branch-Id`). Esto es adecuado para **desarrollo, pruebas y demos**. En **produccion** se debe usar autenticacion real (JWT, sesiones, OAuth) y obtener el usuario (y empresa/sucursal) en el backend a partir del token o sesion, no confiando en cabeceras enviadas por el cliente.
+- **CORS**: Por defecto se permite cualquier origen (`*`). En produccion define `SYSERP_CORS_ORIGIN` con el origen permitido (p. ej. `https://app.empresa.com`). Si `FLASK_ENV=production` o `SYSERP_ENV=production` y no se define `SYSERP_CORS_ORIGIN`, no se enviara cabecera CORS.
+- **Esquema de base de datos**: En arranque la aplicacion ejecuta `init_schema()` en cada modulo (tablas `CREATE IF NOT EXISTS`). Para entornos donde se usan **solo migraciones versionadas**, define `SYSERP_SKIP_INIT_SCHEMA=1` para no ejecutar `init_schema()` al iniciar. La configuracion se centraliza en variables de entorno; ver `syserp.config`.

@@ -178,6 +178,178 @@
         </article>
       </section>
 
+      <h2 class="module-title">Facturacion</h2>
+      <section class="columns">
+        <article class="card">
+          <h2>Listas de Precio y Fidelizacion</h2>
+          <form id="billing-price-list-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Nombre lista <input name="name" value="Lista General" required /></label>
+            <label>Moneda <input name="currency" value="DOP" required /></label>
+            <label class="checkbox">
+              <input name="active" type="checkbox" checked />
+              Activa
+            </label>
+            <label>Items (JSON)</label>
+            <textarea name="items_json" rows="5">[{"sku":"A1","price":100},{"sku":"A2","price":150}]</textarea>
+            <button type="submit">Guardar lista</button>
+          </form>
+          <pre id="billing-price-list-output" class="output"></pre>
+
+          <form id="billing-loyalty-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Cliente <input name="customer_id" value="CUST-001" required /></label>
+            <label>Puntos <input name="points" type="number" min="0" step="0.01" value="25" required /></label>
+            <button type="submit">Actualizar puntos</button>
+          </form>
+          <pre id="billing-loyalty-output" class="output"></pre>
+        </article>
+
+        <article class="card">
+          <h2>Transportistas y Documento</h2>
+          <form id="billing-carrier-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Transportista <input name="name" value="Transporte Sur" required /></label>
+            <label>Placa <input name="vehicle_plate" value="A123456" required /></label>
+            <label>Tipo vehiculo <input name="vehicle_type" value="camion" required /></label>
+            <button type="submit">Guardar transportista</button>
+          </form>
+          <pre id="billing-carrier-output" class="output"></pre>
+
+          <form id="billing-document-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Tipo documento
+              <select name="document_type">
+                <option value="invoice">invoice</option>
+                <option value="quotation">quotation</option>
+                <option value="pre_invoice">pre_invoice</option>
+                <option value="delivery_note">delivery_note</option>
+                <option value="pos_invoice">pos_invoice</option>
+                <option value="service_invoice">service_invoice</option>
+              </select>
+            </label>
+            <label>Cliente <input name="customer_id" value="CUST-001" required /></label>
+            <label>Vendedor <input name="seller_id" value="SELL-01" required /></label>
+            <label>Moneda <input name="currency" value="DOP" required /></label>
+            <label>Tasa cambio <input name="exchange_rate" type="number" step="0.01" value="1" required /></label>
+            <label>Cuotas <input name="installment_count" type="number" min="1" value="1" required /></label>
+            <label>Tipo NCF <input name="ncf_type" value="encf" /></label>
+            <label>Grupo ruta <input name="route_group" value="NORTE" /></label>
+            <label>Ruta <input name="route_id" value="R-01" /></label>
+            <label>Zona <input name="zone" value="N1" /></label>
+            <label>Tipo cliente <input name="customer_type" value="retail" /></label>
+            <label>eNCF <input name="encf_code" value="E310000001" /></label>
+            <label>Lineas (JSON)</label>
+            <textarea name="lines_json" rows="5">[{"sku":"A1","description":"Servicio","quantity":2,"unit_price":100}]</textarea>
+            <button type="submit">Crear documento</button>
+          </form>
+          <pre id="billing-document-output" class="output"></pre>
+        </article>
+      </section>
+
+      <section class="columns">
+        <article class="card">
+          <h2>Impresion, Anulacion y DGII</h2>
+          <form id="billing-print-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Documento ID <input name="document_id" required /></label>
+            <label class="checkbox">
+              <input name="reprint" type="checkbox" />
+              Reimpresion
+            </label>
+            <button type="submit">Registrar impresion</button>
+          </form>
+          <pre id="billing-print-output" class="output"></pre>
+
+          <form id="billing-cancel-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Documento ID <input name="document_id" required /></label>
+            <label>Motivo <input name="reason" value="annulled" /></label>
+            <button type="submit">Anular documento</button>
+          </form>
+          <pre id="billing-cancel-output" class="output"></pre>
+
+          <form id="billing-dgii-send-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Documento ID <input name="document_id" required /></label>
+            <button type="submit">Enviar eNCF a DGII</button>
+          </form>
+          <pre id="billing-dgii-send-output" class="output"></pre>
+
+          <form id="billing-dgii-unused-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>eNCF no usados (coma) <input name="encf_codes" value="E310000050,E310000051" /></label>
+            <button type="submit">Anular eNCF no usados</button>
+          </form>
+          <pre id="billing-dgii-unused-output" class="output"></pre>
+        </article>
+
+        <article class="card">
+          <h2>Email, Reportes y Formatos DGII</h2>
+          <form id="billing-email-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Documento ID <input name="document_id" required /></label>
+            <label>Email cliente <input name="recipient_email" value="cliente@empresa.com" required /></label>
+            <button type="submit">Enviar PDF por email</button>
+          </form>
+          <pre id="billing-email-output" class="output"></pre>
+
+          <form id="billing-dispatch-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <button type="submit">Reporte despacho</button>
+          </form>
+          <pre id="billing-dispatch-output" class="output"></pre>
+
+          <form id="billing-607-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Formato 607
+              <select name="format">
+                <option value="excel">excel</option>
+                <option value="csv">csv</option>
+                <option value="pdf">pdf</option>
+                <option value="txt">txt</option>
+              </select>
+            </label>
+            <button type="submit">Exportar 607</button>
+          </form>
+          <pre id="billing-607-output" class="output"></pre>
+
+          <form id="billing-608-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Formato 608
+              <select name="format">
+                <option value="excel">excel</option>
+                <option value="csv">csv</option>
+                <option value="pdf">pdf</option>
+                <option value="txt">txt</option>
+              </select>
+            </label>
+            <button type="submit">Exportar 608</button>
+          </form>
+          <pre id="billing-608-output" class="output"></pre>
+
+          <form id="billing-audit-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Limite <input name="limit" type="number" min="1" value="20" /></label>
+            <button type="submit">Consultar auditoria</button>
+          </form>
+          <pre id="billing-audit-output" class="output"></pre>
+        </article>
+      </section>
+
       <h2 class="module-title">RRHH y Nomina</h2>
       <section class="card">
         <h2>Calculo Nomina</h2>
@@ -413,6 +585,350 @@
             <button type="submit">Calcular comision</button>
           </form>
           <pre id="ar-commission-output" class="output"></pre>
+        </article>
+      </section>
+
+      <h2 class="module-title">Activos Fijos y Diferidos</h2>
+      <section class="columns">
+        <article class="card">
+          <h2>Crear Activo Fijo</h2>
+          <form id="fa-asset-form" class="form-grid two-cols">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Codigo activo <input name="asset_code" value="EQ-001" required /></label>
+            <label>Nombre <input name="name" value="Laptop" required /></label>
+            <label>Tipo contable <input name="accounting_type" value="equipment" /></label>
+            <label>Categoria <input name="category" value="it" /></label>
+            <label>Departamento <input name="department" value="TI" /></label>
+            <label>Responsable <input name="responsible" value="USR-01" /></label>
+            <label>Metodo depreciacion
+              <select name="depreciation_method">
+                <option value="category">category</option>
+                <option value="straight_line">straight_line</option>
+              </select>
+            </label>
+            <label>Vida util (meses) <input name="useful_life_months" type="number" min="1" value="36" required /></label>
+            <label>Monto compra <input name="purchase_amount" type="number" min="0" step="0.01" value="1200" required /></label>
+            <label>Valor residual <input name="residual_value" type="number" min="0" step="0.01" value="100" /></label>
+            <label>Tipo documento <input name="document_type" value="asset_entry" /></label>
+            <label>Estado
+              <select name="status">
+                <option value="active">active</option>
+                <option value="fully_depreciated">fully_depreciated</option>
+                <option value="disposed">disposed</option>
+              </select>
+            </label>
+            <button type="submit">Crear activo</button>
+          </form>
+          <pre id="fa-asset-output" class="output"></pre>
+        </article>
+
+        <article class="card">
+          <h2>Creacion por Lote</h2>
+          <form id="fa-batch-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Tipo documento <input name="document_type" value="asset_entry" /></label>
+            <label>Items (JSON)</label>
+            <textarea name="items_json" rows="7">[{"company_id":"EMP-01","branch_id":"SUC-01","asset_code":"EQ-002","name":"Impresora","depreciation_method":"category","useful_life_months":24,"purchase_amount":800,"department":"ADM","responsible":"USR-02"}]</textarea>
+            <button type="submit">Crear lote</button>
+          </form>
+          <pre id="fa-batch-output" class="output"></pre>
+        </article>
+      </section>
+
+      <section class="columns">
+        <article class="card">
+          <h2>Depreciacion y Revalorizacion</h2>
+          <form id="fa-depreciation-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Asset ID <input name="asset_id" required /></label>
+            <label>Monto depreciacion <input name="amount" type="number" step="0.01" value="100" required /></label>
+            <label>Motivo <input name="reason" value="period_depreciation" /></label>
+            <button type="submit">Aplicar depreciacion</button>
+          </form>
+          <pre id="fa-depreciation-output" class="output"></pre>
+
+          <form id="fa-revaluation-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Asset ID <input name="asset_id" required /></label>
+            <label>Monto mejora/revalorizacion <input name="amount" type="number" step="0.01" value="50" required /></label>
+            <label>Motivo <input name="reason" value="mejora" /></label>
+            <button type="submit">Aplicar revalorizacion</button>
+          </form>
+          <pre id="fa-revaluation-output" class="output"></pre>
+        </article>
+
+        <article class="card">
+          <h2>Traslado y Salida a Inventario</h2>
+          <form id="fa-transfer-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Asset ID <input name="asset_id" required /></label>
+            <label>Departamento destino <input name="department" value="FIN" required /></label>
+            <label>Responsable destino <input name="responsible" value="USR-03" required /></label>
+            <label>Motivo <input name="reason" value="department_transfer" /></label>
+            <button type="submit">Trasladar activo</button>
+          </form>
+          <pre id="fa-transfer-output" class="output"></pre>
+
+          <form id="fa-inventory-output-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Asset ID <input name="asset_id" required /></label>
+            <label>Motivo <input name="reason" value="billing_output" /></label>
+            <button type="submit">Enviar a inventario</button>
+          </form>
+          <pre id="fa-inventory-output-result" class="output"></pre>
+        </article>
+      </section>
+
+      <section class="columns">
+        <article class="card">
+          <h2>Diferidos / Prepagados</h2>
+          <form id="fa-deferred-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Codigo gasto <input name="expense_code" value="SEG-2026" required /></label>
+            <label>Descripcion <input name="description" value="Seguro anual" required /></label>
+            <label>Monto total <input name="total_amount" type="number" step="0.01" value="1200" required /></label>
+            <label>Fecha inicio <input name="start_date" type="date" value="2026-01-01" required /></label>
+            <label>Meses <input name="months" type="number" min="1" value="12" required /></label>
+            <label>Tipo documento <input name="document_type" value="deferred_entry" /></label>
+            <button type="submit">Registrar diferido</button>
+          </form>
+          <pre id="fa-deferred-output" class="output"></pre>
+        </article>
+
+        <article class="card">
+          <h2>Inventario y Movimientos</h2>
+          <form id="fa-inventory-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <button type="submit">Consultar inventario de activos</button>
+          </form>
+          <pre id="fa-inventory-output" class="output"></pre>
+
+          <form id="fa-movements-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Asset ID <input name="asset_id" required /></label>
+            <button type="submit">Consultar historico</button>
+          </form>
+          <pre id="fa-movements-output" class="output"></pre>
+        </article>
+      </section>
+
+      <section class="columns">
+        <article class="card">
+          <h2>Exportacion de Activos</h2>
+          <form id="fa-export-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Formato
+              <select name="format">
+                <option value="excel">excel</option>
+                <option value="csv">csv</option>
+                <option value="pdf">pdf</option>
+              </select>
+            </label>
+            <button type="submit">Exportar</button>
+          </form>
+          <pre id="fa-export-output" class="output"></pre>
+        </article>
+
+        <article class="card">
+          <h2>Auditoria de Activos</h2>
+          <form id="fa-audit-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Limite <input name="limit" type="number" min="1" value="20" /></label>
+            <button type="submit">Consultar auditoria</button>
+          </form>
+          <pre id="fa-audit-output" class="output"></pre>
+        </article>
+      </section>
+
+      <h2 class="module-title">Inventario y Suministro</h2>
+      <section class="columns">
+        <article class="card">
+          <h2>Productos y Movimientos</h2>
+          <form id="is-product-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Tipo documento <input name="document_type" value="inbound" /></label>
+            <label>SKU <input name="sku" value="P-001" required /></label>
+            <label>Nombre <input name="name" value="Producto Serie" required /></label>
+            <label>Tipo producto
+              <select name="product_type">
+                <option value="inventory">inventory</option>
+                <option value="supply">supply</option>
+                <option value="service">service</option>
+              </select>
+            </label>
+            <label>Tipo contable <input name="accounting_type" value="raw_material" /></label>
+            <label>Grupo <input name="product_group" value="grupo-a" /></label>
+            <label>Linea <input name="line" value="linea-a" /></label>
+            <label>Sublinea <input name="subline" value="sub-a" /></label>
+            <label class="checkbox">
+              <input name="serial_tracking" type="checkbox" checked />
+              Maneja serie
+            </label>
+            <label>Empaques (JSON)</label>
+            <textarea name="packages_json" rows="3">[{"name":"caja","units":12}]</textarea>
+            <label>Combo items (JSON)</label>
+            <textarea name="combo_items_json" rows="3">[{"sku":"C-1","qty":1}]</textarea>
+            <button type="submit">Crear producto</button>
+          </form>
+          <pre id="is-product-output" class="output"></pre>
+
+          <form id="is-movement-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Product ID <input name="product_id" required /></label>
+            <label>Almacen <input name="warehouse_id" value="WH-01" required /></label>
+            <label>Tipo movimiento
+              <select name="movement_type">
+                <option value="inbound">inbound</option>
+                <option value="outbound">outbound</option>
+                <option value="adjustment">adjustment</option>
+              </select>
+            </label>
+            <label>Tipo documento <input name="document_type" value="inbound" required /></label>
+            <label>Cantidad <input name="quantity" type="number" step="0.01" value="1" required /></label>
+            <label>Costo unitario <input name="unit_cost" type="number" step="0.01" value="120" required /></label>
+            <label>Moneda <input name="currency" value="DOP" /></label>
+            <label>Serie (si aplica) <input name="serial_number" value="SER-001" /></label>
+            <label>Documento referencia <input name="reference_document_id" value="" /></label>
+            <label>eNCF referencia <input name="reference_encf" value="" /></label>
+            <button type="submit">Registrar movimiento</button>
+          </form>
+          <pre id="is-movement-output" class="output"></pre>
+        </article>
+
+        <article class="card">
+          <h2>Transferencia, Devolucion y Produccion</h2>
+          <form id="is-transfer-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Product ID <input name="product_id" required /></label>
+            <label>Desde almacen <input name="from_warehouse" value="WH-01" required /></label>
+            <label>Hacia almacen <input name="to_warehouse" value="WH-02" required /></label>
+            <label>Cantidad <input name="quantity" type="number" step="0.01" value="1" required /></label>
+            <label>Costo unitario <input name="unit_cost" type="number" step="0.01" value="120" required /></label>
+            <label>Serie (si aplica) <input name="serial_number" value="SER-001" /></label>
+            <button type="submit">Transferir mercancia</button>
+          </form>
+          <pre id="is-transfer-output" class="output"></pre>
+
+          <form id="is-return-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Product ID <input name="product_id" required /></label>
+            <label>Almacen <input name="warehouse_id" value="WH-01" required /></label>
+            <label>Cantidad <input name="quantity" type="number" step="0.01" value="1" required /></label>
+            <label>Costo unitario <input name="unit_cost" type="number" step="0.01" value="120" required /></label>
+            <label>Documento referencia <input name="reference_document_id" value="INV-001" required /></label>
+            <label>eNCF referencia <input name="reference_encf" value="E340000001" /></label>
+            <label>Serie (si aplica) <input name="serial_number" value="SER-001" /></label>
+            <button type="submit">Registrar devolucion</button>
+          </form>
+          <pre id="is-return-output" class="output"></pre>
+
+          <form id="is-production-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Product ID <input name="product_id" required /></label>
+            <label>Almacen <input name="warehouse_id" value="WH-01" required /></label>
+            <label>Cantidad <input name="quantity" type="number" step="0.01" value="1" required /></label>
+            <label>Costo unitario <input name="unit_cost" type="number" step="0.01" value="120" required /></label>
+            <label>Serie (si aplica) <input name="serial_number" value="SER-002" /></label>
+            <button type="submit">Entrada de produccion</button>
+          </form>
+          <pre id="is-production-output" class="output"></pre>
+        </article>
+      </section>
+
+      <section class="columns">
+        <article class="card">
+          <h2>Reportes de Existencia</h2>
+          <form id="is-stock-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Moneda
+              <select name="currency">
+                <option value="DOP">DOP</option>
+                <option value="USD">USD</option>
+              </select>
+            </label>
+            <label>Tasa USD (si aplica) <input name="usd_rate" type="number" step="0.01" value="58" /></label>
+            <button type="submit">Consultar existencia</button>
+          </form>
+          <pre id="is-stock-output" class="output"></pre>
+
+          <form id="is-dimension-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Dimension
+              <select name="dimension">
+                <option value="product">product</option>
+                <option value="group">group</option>
+                <option value="line">line</option>
+                <option value="subline">subline</option>
+                <option value="accounting_type">accounting_type</option>
+              </select>
+            </label>
+            <button type="submit">Reporte por dimension</button>
+          </form>
+          <pre id="is-dimension-output" class="output"></pre>
+        </article>
+
+        <article class="card">
+          <h2>Conteo Fisico y DGII</h2>
+          <form id="is-physical-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Almacen <input name="warehouse_id" value="WH-01" required /></label>
+            <label>Filas conteo (JSON)</label>
+            <textarea name="rows_json" rows="4">[{"product_id":"REEMPLAZAR_ID","counted_qty":5}]</textarea>
+            <button type="submit">Cargar conteo fisico</button>
+          </form>
+          <pre id="is-physical-output" class="output"></pre>
+
+          <form id="is-physical-history-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <button type="submit">Historico conteo fisico</button>
+          </form>
+          <pre id="is-physical-history-output" class="output"></pre>
+
+          <form id="is-dgii-purchase-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Documento referencia <input name="reference_document_id" value="PO-001" required /></label>
+            <label>eNCF compra E41 <input name="encf_code" value="E410000001" required /></label>
+            <button type="submit">Enviar E41 DGII</button>
+          </form>
+          <pre id="is-dgii-purchase-output" class="output"></pre>
+
+          <form id="is-dgii-return-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Documento referencia <input name="reference_document_id" value="RET-001" required /></label>
+            <label>eNCF devolucion E34 <input name="encf_code" value="E340000001" required /></label>
+            <button type="submit">Enviar E34 DGII</button>
+          </form>
+          <pre id="is-dgii-return-output" class="output"></pre>
+
+          <form id="is-audit-form" class="form-grid">
+            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
+            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
+            <label>Limite <input name="limit" type="number" min="1" value="20" /></label>
+            <button type="submit">Consultar auditoria</button>
+          </form>
+          <pre id="is-audit-output" class="output"></pre>
         </article>
       </section>
 

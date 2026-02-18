@@ -414,6 +414,17 @@ Control por modulo (opcional):
 - `hr.payroll.receipt`
 - `hr.payroll.receipt.read`
 
+Administracion (`/api/admin/*`) con seguridad activada:
+
+- Permisos por endpoint:
+- `admin.roles.read`
+- `admin.roles.write`
+- `admin.users.read`
+- `admin.users.write`
+- Wildcard: `admin.*`
+- Bootstrap inicial:
+- Si no hay usuarios y existe `SYSERP_ADMIN_BOOTSTRAP_TOKEN`, `POST /api/admin/roles` y `POST /api/admin/users` requieren header `X-Bootstrap-Token`.
+
 Seed recomendado para arrancar seguridad AR:
 
 ```powershell
@@ -541,6 +552,111 @@ Request comisiones:
 - `fixed_per_receipt`
 - `mixed`
 
+## 18) Activos fijos y diferidos
+
+Headers requeridos en endpoints `api/fa/*`:
+
+- `X-User-Id: <user_id>`
+
+Permisos requeridos:
+
+- Proceso: `fa.<proceso>.<accion>` (ej. `fa.assets.write`, `fa.depreciation.write`).
+- Empresa: `fa.company.<company_id>` o wildcard (`fa.company.*`).
+- Sucursal: `fa.branch.<branch_id>` o wildcard (`fa.branch.*`).
+- Tipo de documento (cuando aplica): `fa.document_type.<document_type>`.
+
+Endpoint crear activo: `POST /api/fa/assets`
+
+Request:
+
+```json
+{
+  "company_id": "EMP-01",
+  "branch_id": "SUC-01",
+  "asset_code": "EQ-001",
+  "name": "Laptop",
+  "accounting_type": "equipment",
+  "category": "it",
+  "department": "TI",
+  "responsible": "USR-01",
+  "depreciation_method": "straight_line",
+  "useful_life_months": 36,
+  "purchase_amount": 1200,
+  "residual_value": 100,
+  "document_type": "asset_entry"
+}
+```
+
+Endpoints principales:
+
+- Crear activos por lote: `POST /api/fa/assets/batch`
+- Depreciar activo: `POST /api/fa/assets/<asset_id>/depreciation`
+- Revalorizar/mejorar activo: `POST /api/fa/assets/<asset_id>/revaluation`
+- Trasladar activo: `POST /api/fa/assets/<asset_id>/transfer`
+- Salida de activo a inventario para facturacion: `POST /api/fa/assets/<asset_id>/send-to-inventory`
+- Inventario de activos: `GET /api/fa/assets/inventory?company_id=EMP-01&branch_id=SUC-01`
+- Historico de movimientos: `GET /api/fa/assets/<asset_id>/movements`
+- Diferidos/prepagados: `POST /api/fa/deferred-expenses`
+- Carga/exportacion a Excel/CSV/PDF: `GET /api/fa/export/assets?format=excel`
+- Auditoria del modulo: `GET /api/fa/audit?limit=100`
+
+## 19) Facturacion
+
+Headers requeridos en endpoints `api/billing/*`:
+
+- `X-User-Id: <user_id>`
+
+Permisos requeridos:
+
+- Proceso: `billing.<proceso>.<accion>` (ej. `billing.documents.write`).
+- Empresa: `billing.company.<company_id>` o wildcard (`billing.company.*`).
+- Sucursal: `billing.branch.<branch_id>` o wildcard (`billing.branch.*`).
+- Tipo de documento (cuando aplica): `billing.document_type.<document_type>`.
+
+Endpoints principales:
+
+- Listas de precio: `POST /api/billing/price-lists`
+- Fidelizacion cliente: `POST /api/billing/customers/loyalty`
+- Transportistas/ficha vehiculo: `POST /api/billing/carriers`
+- Crear documento (cotizacion, pre-factura, conduce, POS, servicios): `POST /api/billing/documents`
+- Impresion/reimpresion: `POST /api/billing/documents/<document_id>/print`
+- Anulacion automatica: `POST /api/billing/documents/<document_id>/cancel`
+- Envio eNCF a DGII: `POST /api/billing/documents/<document_id>/send-dgii`
+- Anulacion eNCF no usados DGII: `POST /api/billing/dgii/encf/unused/cancel`
+- Despacho de mercancia: `GET /api/billing/dispatch/report`
+- Formato 607: `GET /api/billing/dgii/607?format=excel|csv|pdf|txt`
+- Formato 608: `GET /api/billing/dgii/608?format=excel|csv|pdf|txt`
+- Envio PDF por email: `POST /api/billing/documents/<document_id>/send-email`
+- Auditoria del modulo: `GET /api/billing/audit?limit=100`
+
+## 20) Inventario y suministro
+
+Headers requeridos en endpoints `api/is/*`:
+
+- `X-User-Id: <user_id>`
+
+Permisos requeridos:
+
+- Proceso: `is.<proceso>.<accion>` (ej. `is.movements.write`).
+- Empresa: `is.company.<company_id>` o wildcard (`is.company.*`).
+- Sucursal: `is.branch.<branch_id>` o wildcard (`is.branch.*`).
+- Tipo de documento (cuando aplica): `is.document_type.<document_type>`.
+
+Endpoints principales:
+
+- Crear producto (inventario/suministro/servicio): `POST /api/is/products`
+- Movimiento de inventario: `POST /api/is/movements`
+- Transferencia entre almacenes: `POST /api/is/transfers`
+- Devolucion de ventas con eNCF: `POST /api/is/returns`
+- Entrada de produccion: `POST /api/is/production-entry`
+- Reporte de existencia en DOP/USD: `GET /api/is/reports/stock?currency=DOP|USD`
+- Reporte por producto/grupo/linea/sublinea/tipo contable: `GET /api/is/reports/by-dimension?dimension=product|group|line|subline|accounting_type`
+- Conteo fisico (carga desde Excel integrada como filas): `POST /api/is/physical-counts`
+- Historico de conteo fisico: `GET /api/is/physical-counts/history`
+- Envio eNCF de compras E41: `POST /api/is/dgii/purchases/encf`
+- Envio eNCF devolucion E34: `POST /api/is/dgii/returns/encf`
+- Auditoria del modulo: `GET /api/is/audit?limit=100`
+
 ## Migraciones de nomina (DB)
 
 No es endpoint HTTP. Es soporte de infraestructura:
@@ -583,6 +699,72 @@ python -m syserp.ar.migrate_ar --db postgresql
 
 ```powershell
 python -m syserp.ar.migrate_ar --db mysql
+```
+
+## Migraciones de activos fijos y diferidos (DB)
+
+No es endpoint HTTP. Es soporte de infraestructura:
+
+1. SQLite:
+
+```powershell
+python -m syserp.fa.migrate_fa --db sqlite --sqlite-path syserp_fa.db
+```
+
+2. PostgreSQL (imprime SQL):
+
+```powershell
+python -m syserp.fa.migrate_fa --db postgresql
+```
+
+3. MySQL (imprime SQL):
+
+```powershell
+python -m syserp.fa.migrate_fa --db mysql
+```
+
+## Migraciones de facturacion (DB)
+
+No es endpoint HTTP. Es soporte de infraestructura:
+
+1. SQLite:
+
+```powershell
+python -m syserp.billing.migrate_billing --db sqlite --sqlite-path syserp_billing.db
+```
+
+2. PostgreSQL (imprime SQL):
+
+```powershell
+python -m syserp.billing.migrate_billing --db postgresql
+```
+
+3. MySQL (imprime SQL):
+
+```powershell
+python -m syserp.billing.migrate_billing --db mysql
+```
+
+## Migraciones de inventario y suministro (DB)
+
+No es endpoint HTTP. Es soporte de infraestructura:
+
+1. SQLite:
+
+```powershell
+python -m syserp.isupply.migrate_isupply --db sqlite --sqlite-path syserp_is.db
+```
+
+2. PostgreSQL (imprime SQL):
+
+```powershell
+python -m syserp.isupply.migrate_isupply --db postgresql
+```
+
+3. MySQL (imprime SQL):
+
+```powershell
+python -m syserp.isupply.migrate_isupply --db mysql
 ```
 
 ## Errores comunes

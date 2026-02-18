@@ -6,6 +6,9 @@ import { initPayrollModule } from "./modules/payroll.js";
 import { initInventoryModule } from "./modules/inventory.js";
 import { initUsersModule } from "./modules/users.js";
 import { initArModule } from "./modules/ar.js";
+import { initFaModule } from "./modules/fa.js";
+import { initBillingModule } from "./modules/billing.js";
+import { initIsupplyModule } from "./modules/isupply.js";
 
 initCoreModule();
 initFiscalModule();
@@ -15,3 +18,6 @@ initInvoicesModule();
 initPayrollModule();
 initInventoryModule();
 initArModule();
+initFaModule();
+initBillingModule();
+initIsupplyModule();

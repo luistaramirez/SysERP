@@ -657,6 +657,143 @@ Endpoints principales:
 - Envio eNCF devolucion E34: `POST /api/is/dgii/returns/encf`
 - Auditoria del modulo: `GET /api/is/audit?limit=100`
 
+## 21) Cuentas por pagar - flujo rapido (proveedor -> documento -> pago -> DGII 606)
+
+Headers requeridos en endpoints `api/ap/*`:
+
+- `X-User-Id: <user_id>`
+
+Permisos requeridos:
+
+- Proceso: `ap.<proceso>.<accion>` (ej. `ap.documents.write`, `ap.payments.write`).
+- Empresa: `ap.company.<company_id>` o wildcard (`ap.company.*`).
+- Sucursal: `ap.branch.<branch_id>` o wildcard (`ap.branch.*`).
+- Tipo de documento (cuando aplica): `ap.document_type.<document_type>`.
+
+1. Crear proveedor
+
+Endpoint: `POST /api/ap/suppliers`
+
+Request:
+
+```json
+{
+  "company_id": "EMP-01",
+  "branch_id": "SUC-01",
+  "name": "Proveedor Demo SRL",
+  "accounting_type": "general",
+  "currency": "DOP",
+  "informal": false,
+  "ncf_prefix": "B11"
+}
+```
+
+2. Registrar documento de proveedor
+
+Endpoint: `POST /api/ap/documents`
+
+Request:
+
+```json
+{
+  "supplier_id": "SUP-0001",
+  "company_id": "EMP-01",
+  "branch_id": "SUC-01",
+  "document_type": "invoice",
+  "amount": 15000,
+  "currency": "DOP",
+  "encf_code": "E410000000001"
+}
+```
+
+3. Aplicar pago y generar solicitud a Bancos
+
+Endpoint: `POST /api/ap/documents/<document_id>/payments`
+
+Request:
+
+```json
+{
+  "amount": 10000,
+  "generate_bank_request": true
+}
+```
+
+4. Descargar formato DGII 606
+
+Endpoint: `GET /api/ap/dgii/606?company_id=EMP-01&branch_id=SUC-01&format=txt`
+
+Notas:
+
+- `format` soportado: `excel`, `csv`, `pdf`, `txt`.
+- Para antiguedad de saldos: `GET /api/ap/aging?company_id=EMP-01&branch_id=SUC-01`.
+- Para certificado de retencion: `GET /api/ap/documents/<document_id>/withholding-certificate`.
+
+Ejemplo `curl` (PowerShell):
+
+```powershell
+$baseUrl = "http://127.0.0.1:5000"
+$userId = "USR-AP-01"
+$companyId = "EMP-01"
+$branchId = "SUC-01"
+
+# 1) Crear proveedor
+$supplierBody = @{
+  company_id = $companyId
+  branch_id = $branchId
+  name = "Proveedor Demo SRL"
+  accounting_type = "general"
+  currency = "DOP"
+  informal = $false
+  ncf_prefix = "B11"
+} | ConvertTo-Json
+
+$supplier = Invoke-RestMethod -Method Post `
+  -Uri "$baseUrl/api/ap/suppliers" `
+  -Headers @{ "X-User-Id" = $userId } `
+  -ContentType "application/json" `
+  -Body $supplierBody
+
+$supplierId = $supplier.supplier_id
+
+# 2) Crear documento
+$documentBody = @{
+  supplier_id = $supplierId
+  company_id = $companyId
+  branch_id = $branchId
+  document_type = "invoice"
+  amount = 15000
+  currency = "DOP"
+  encf_code = "E410000000001"
+} | ConvertTo-Json
+
+$document = Invoke-RestMethod -Method Post `
+  -Uri "$baseUrl/api/ap/documents" `
+  -Headers @{ "X-User-Id" = $userId } `
+  -ContentType "application/json" `
+  -Body $documentBody
+
+$documentId = $document.document_id
+
+# 3) Aplicar pago
+$paymentBody = @{
+  amount = 10000
+  generate_bank_request = $true
+} | ConvertTo-Json
+
+Invoke-RestMethod -Method Post `
+  -Uri "$baseUrl/api/ap/documents/$documentId/payments" `
+  -Headers @{ "X-User-Id" = $userId } `
+  -ContentType "application/json" `
+  -Body $paymentBody
+
+# 4) Descargar DGII 606 TXT
+Invoke-WebRequest -Method Get `
+  -Uri "$baseUrl/api/ap/dgii/606?company_id=$companyId&branch_id=$branchId&format=txt" `
+  -Headers @{ "X-User-Id" = $userId } `
+  -OutFile ".\\dgii_606.txt"
+```
+
 ## Migraciones de nomina (DB)
 
 No es endpoint HTTP. Es soporte de infraestructura:
@@ -699,6 +836,28 @@ python -m syserp.ar.migrate_ar --db postgresql
 
 ```powershell
 python -m syserp.ar.migrate_ar --db mysql
+```
+
+## Migraciones de cuentas por pagar (DB)
+
+No es endpoint HTTP. Es soporte de infraestructura:
+
+1. SQLite:
+
+```powershell
+python -m syserp.ap.migrate_ap --db sqlite --sqlite-path syserp_ap.db
+```
+
+2. PostgreSQL (imprime SQL):
+
+```powershell
+python -m syserp.ap.migrate_ap --db postgresql
+```
+
+3. MySQL (imprime SQL):
+
+```powershell
+python -m syserp.ap.migrate_ap --db mysql
 ```
 
 ## Migraciones de activos fijos y diferidos (DB)

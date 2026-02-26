@@ -48,6 +48,28 @@ Base empresarial modular en Python para ventas, RRHH, contabilidad y cumplimient
   - Interfaz con los modulos de Banco y Contabilidad.
   - Envio de documentos eNCF a la DGII (E33 nota de debito y E34 nota de credito electronica).
   - Financiera: tipos de financiamiento, impresion de pagares, cuotas quincenales/mensuales/anuales, calculo de atraso, cargo por mora e impresion de acto notarial.
+- Cuentas por pagar:
+  - Maneja seguridad por empresa, sucursal, proceso y tipo de documentos.
+  - Auditoria de todas las transacciones.
+  - Maneja diferentes tipos contables de proveedores.
+  - Proveedores en pesos y otras monedas.
+  - Digitalizacion del expediente de los proveedores.
+  - Control de secuencia de documentos.
+  - Manejo de proveedores informales con asignacion automatica de NCF.
+  - Genera solicitudes de pago al modulo de Bancos.
+  - Permite generar reportes tanto en pesos como en otras monedas.
+  - Aplicacion de documentos con saldo a favor.
+  - Generacion automatica de los saldos menores por ajustar.
+  - Carga de los analisis de antiguedad de saldos a Excel.
+  - Interfaz con los modulos de Activos Fijos, Bancos y Contabilidad.
+  - Envio de documentos con eNCF a la DGII (Compras Electronico, E41).
+  - Genera aprobacion comercial de eNCF a la DGII.
+  - Bloquear/desbloquear pagos a facturas de proveedores.
+  - Reversar documentos.
+  - Digitalizacion de documentacion diaria (soportes de cada transaccion).
+  - Cargar documentos a Excel.
+  - Genera el formato 606 tanto a Excel como al TXT de la DGII.
+  - Impresion de certificado de retencion a proveedores.
 - Activos fijos y diferidos:
   - Seguridad por empresa, sucursal, proceso y tipo de documento.
   - Auditoria de transacciones del modulo.
@@ -251,6 +273,32 @@ Scripts SQL disponibles:
 - `db/migrations/ar_postgresql.sql`
 - `db/migrations/ar_mysql.sql`
 
+## Migracion de cuentas por pagar por motor de base de datos
+
+Inicializar esquema SQLite:
+
+```powershell
+python -m syserp.ap.migrate_ap --db sqlite --sqlite-path syserp_ap.db
+```
+
+Generar SQL para PostgreSQL:
+
+```powershell
+python -m syserp.ap.migrate_ap --db postgresql
+```
+
+Generar SQL para MySQL:
+
+```powershell
+python -m syserp.ap.migrate_ap --db mysql
+```
+
+Scripts SQL disponibles:
+
+- `db/migrations/ap_sqlite.sql`
+- `db/migrations/ap_postgresql.sql`
+- `db/migrations/ap_mysql.sql`
+
 ## Migracion de activos fijos y diferidos por motor de base de datos
 
 Inicializar esquema SQLite:
@@ -363,6 +411,22 @@ python -m syserp.admin.seed_ar_security --db-path syserp_admin.db --user-full-na
 - Pago de documentos CxC: `POST /api/ar/payments`
 - Antiguedad de saldos CxC: `GET /api/ar/aging`
 - Comisiones CxC: `POST /api/ar/commissions/calculate`
+- Cuentas por pagar: proveedores `POST /api/ap/suppliers`
+- Cuentas por pagar: documentos `POST /api/ap/documents`
+- Cuentas por pagar: pagos `POST /api/ap/documents/<document_id>/payments`
+- Cuentas por pagar: aplicar saldo a favor `POST /api/ap/credits/apply`
+- Cuentas por pagar: ajuste saldo menor `POST /api/ap/documents/<document_id>/adjust-minor-balance`
+- Cuentas por pagar: bloqueo/desbloqueo pagos `POST /api/ap/documents/<document_id>/lock`
+- Cuentas por pagar: reverso de documento `POST /api/ap/documents/<document_id>/reverse`
+- Cuentas por pagar: soportes digitalizados `POST /api/ap/supports`
+- Cuentas por pagar: envio eNCF compras (E41) `POST /api/ap/dgii/purchases/encf`
+- Cuentas por pagar: aprobacion comercial eNCF `POST /api/ap/dgii/approve`
+- Cuentas por pagar: reporte de documentos `GET /api/ap/reports/documents`
+- Cuentas por pagar: antiguedad de saldos `GET /api/ap/aging`
+- Cuentas por pagar: exportar documentos `GET /api/ap/export/documents`
+- Cuentas por pagar: formato DGII 606 `GET /api/ap/dgii/606`
+- Cuentas por pagar: certificado de retencion `GET /api/ap/documents/<document_id>/withholding-certificate`
+- Cuentas por pagar: auditoria `GET /api/ap/audit`
 - Activo fijo: crear activo `POST /api/fa/assets`
 - Activo fijo: crear activos por lote `POST /api/fa/assets/batch`
 - Activo fijo: depreciar `POST /api/fa/assets/<asset_id>/depreciation`
@@ -411,6 +475,7 @@ Ejemplos completos en `docs/api.md`.
 - Por defecto: SQLite directo.
 - Recomendado para produccion: `SYSERP_DB_URL` con ORM + migraciones versionadas para SQLite, PostgreSQL y MySQL.
 - Cuentas por cobrar persiste en SQLite via `SYSERP_AR_DB_PATH` (default: `syserp_ar.db`) y requiere `X-User-Id` para endpoints `/api/ar/*` segun permisos de roles.
+- Cuentas por pagar persiste en SQLite via `SYSERP_AP_DB_PATH` (default: `syserp_ap.db`) y requiere `X-User-Id` en endpoints `/api/ap/*` con permisos `ap.*` por proceso/empresa/sucursal/tipo de documento.
 - Control de acceso por modulo disponible para Fiscal/Reportes/Ventas/Inventario/Nomina con `SYSERP_ENFORCE_MODULE_SECURITY=1` y permisos por rol (`fiscal.*`, `reports.*`, `sales.*`, `accounting.inventory.*`, `hr.payroll.*` o permisos granulares).
 - Seguridad de Administracion (`/api/admin/*`) bajo la misma bandera `SYSERP_ENFORCE_MODULE_SECURITY=1` con permisos `admin.roles.read|write` y `admin.users.read|write` (o `admin.*`).
 - Bootstrap controlado para primer administrador: si no existen usuarios y defines `SYSERP_ADMIN_BOOTSTRAP_TOKEN`, debes enviar `X-Bootstrap-Token` para crear el primer rol/usuario.

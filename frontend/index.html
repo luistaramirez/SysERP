@@ -1,968 +1,962 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>SYSERP Frontend</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <div class="bg-glow bg-glow-left"></div>
-    <div class="bg-glow bg-glow-right"></div>
-    <main class="app">
-      <header class="hero">
-        <p class="eyebrow">Frontend Separado</p>
-        <h1>SYSERP Control Console</h1>
-        <p class="subtitle">UI desacoplada para consumir el backend Flask por API REST.</p>
-      </header>
 
-      <h2 class="module-title">Core y Fiscal</h2>
-      <section class="card">
-        <h2>Conexion API</h2>
-        <form id="api-config-form" class="form-grid">
-          <label>
-            Base URL
-            <input id="api-base-url" type="url" value="http://127.0.0.1:5000" required />
-          </label>
-          <button type="submit">Guardar URL</button>
-        </form>
-        <p id="api-config-status" class="status"></p>
-      </section>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="description" content="SYSERP - Sistema Enterprise de Gestión Empresarial" />
+  <title>SYSERP — Sistema Enterprise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;1,14..32,400&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
 
-      <section class="columns">
-        <article class="card">
-          <h2>Healthcheck</h2>
-          <button id="health-btn" type="button">Consultar /health</button>
-          <pre id="health-output" class="output"></pre>
-        </article>
+<body>
 
-        <article class="card">
-          <h2>Calculo Fiscal</h2>
-          <form id="fiscal-form" class="form-grid">
-            <label>Invoice ID <input name="invoice_id" value="INV-001" required /></label>
-            <label>
-              Pais
-              <select name="country_code">
-                <option value="DO">DO</option>
-                <option value="MX">MX</option>
-              </select>
-            </label>
-            <label>Subtotal <input name="subtotal" type="number" min="0" step="0.01" value="1000" required /></label>
-            <button type="submit">Calcular impuesto</button>
-          </form>
-          <pre id="fiscal-output" class="output"></pre>
-        </article>
-      </section>
+  <!-- ══════════════ LOGIN SCREEN ══════════════ -->
+  <div id="login-screen">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="login-logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+            <rect x="2" y="3" width="20" height="14" rx="2" />
+            <path d="M8 21h8M12 17v4" />
+          </svg>
+        </div>
+        <div>
+          <div class="login-logo-text">SYSERP</div>
+          <div class="login-logo-sub">Sistema Enterprise</div>
+        </div>
+      </div>
 
-      <h2 class="module-title">Seguridad</h2>
-      <section class="card">
-        <h2>Contexto de Seguridad Activo (AR)</h2>
-        <form id="active-auth-form" class="form-grid two-cols">
-          <label>Usuario activo
-            <select id="active-user-select"></select>
-          </label>
-          <label>Empresa activa <input id="active-company-id" value="EMP-01" /></label>
-          <label>Sucursal activa <input id="active-branch-id" value="SUC-01" /></label>
-        </form>
-        <p id="active-auth-status" class="status"></p>
-      </section>
+      <h1 class="login-title">Bienvenido</h1>
+      <p class="login-subtitle">Inicia sesión para continuar al sistema.</p>
 
-      <section class="columns">
-        <article class="card">
-          <h2>Administracion de Roles</h2>
-          <form id="role-form" class="form-grid">
-            <label>Nombre del rol <input name="name" placeholder="Administrador" required /></label>
-            <label>
-              Permisos (coma)
-              <input
-                name="permissions"
-                placeholder="users.read,users.write,roles.assign"
-                required
-              />
-            </label>
-            <button type="submit">Guardar rol</button>
-          </form>
-          <div id="roles-list" class="entity-list"></div>
-          <pre id="roles-output" class="output"></pre>
-        </article>
+      <form class="login-form" id="login-form">
+        <div class="login-field">
+          <label class="login-label">Usuario</label>
+          <input class="login-input" type="text" id="login-user" placeholder="admin" value="admin"
+            autocomplete="username" />
+        </div>
+        <div class="login-field">
+          <label class="login-label">Contraseña</label>
+          <input class="login-input" type="password" id="login-pass" placeholder="••••••••" value="admin123"
+            autocomplete="current-password" />
+        </div>
+        <button type="submit" class="login-btn" id="login-submit-btn">Entrar al sistema</button>
+      </form>
 
-        <article class="card">
-          <h2>Administracion de Usuarios</h2>
-          <form id="user-form" class="form-grid two-cols">
-            <label>Nombre completo <input name="full_name" placeholder="Ana Perez" required /></label>
-            <label>Email <input name="email" type="email" placeholder="ana@empresa.com" required /></label>
-            <label>Estado
-              <select name="status">
-                <option value="active">active</option>
-                <option value="inactive">inactive</option>
-                <option value="blocked">blocked</option>
-              </select>
-            </label>
-            <label>Roles asignados
-              <select name="role_ids" id="user-role-select" multiple size="4"></select>
-            </label>
-            <label class="checkbox">
-              <input name="active" type="checkbox" checked />
-              Activo
-            </label>
-            <button type="submit">Guardar usuario</button>
-          </form>
-          <div id="users-list" class="entity-list"></div>
-          <pre id="users-output" class="output"></pre>
-        </article>
-      </section>
+      <p class="login-hint">Credenciales demo: admin / admin123</p>
+    </div>
+  </div>
 
-      <h2 class="module-title">Reportes</h2>
-      <section class="columns">
-        <article class="card">
-          <h2>Exportar Reporte</h2>
-          <form id="report-form" class="form-grid">
-            <label>Titulo <input name="title" value="Ventas Enero" required /></label>
-            <label>Archivo <input name="file_name" value="ventas_enero" required /></label>
-            <label>
-              Formato
-              <select name="format">
-                <option value="csv">csv</option>
-                <option value="xlsx">xlsx</option>
-                <option value="pdf">pdf</option>
-              </select>
-            </label>
-            <label>Columnas (coma) <input name="columns" value="invoice_id,cliente,total" required /></label>
-            <label>
-              Filas (JSON)
-              <textarea name="rows_json" rows="4">[{"invoice_id":"INV-001","cliente":"ACME","total":1000}]</textarea>
-            </label>
-            <button type="submit">Exportar archivo</button>
-          </form>
-          <pre id="report-output" class="output"></pre>
-        </article>
-      </section>
+  <!-- ══════════════ TOAST CONTAINER ══════════════ -->
+  <div class="toast-container" id="toast-container"></div>
 
-      <h2 class="module-title">Ventas</h2>
-      <section class="columns">
-        <article class="card">
-          <h2>Impresion de Factura</h2>
-          <form id="invoice-form" class="form-grid two-cols">
-            <label>Formato
-              <select name="format">
-                <option value="pdf">pdf</option>
-                <option value="txt">txt</option>
-              </select>
-            </label>
-            <label>Logo path (opcional) <input name="logo_path" value="" /></label>
-            <label>Invoice ID <input name="invoice_id" value="FAC-1001" required /></label>
-            <label>Customer ID <input name="customer_id" value="C-001" required /></label>
-            <label>Pais <input name="country_code" value="DO" required /></label>
-            <label>Fecha emision <input name="issue_date" type="date" /></label>
-            <label>Tipo fiscal <input name="document_type" value="e-CF" /></label>
-            <label>Secuencia fiscal <input name="fiscal_sequence" value="E310000001" /></label>
-            <label class="two-col-span">Terminos pago <input name="payment_terms" value="Credito 30 dias" /></label>
-            <label>Emisor nombre <input name="issuer_name" value="Mi Empresa SRL" /></label>
-            <label>Emisor RNC <input name="issuer_tax_id" value="131000000" /></label>
-            <label>Cliente nombre <input name="customer_name" value="Cliente Demo" /></label>
-            <label>Cliente RNC <input name="customer_tax_id" value="101000000" /></label>
-            <label class="two-col-span">Linea SKU <input name="line_sku" value="A1" required /></label>
-            <label class="two-col-span">Linea descripcion <input name="line_description" value="Servicio contable" required /></label>
-            <label>Cantidad <input name="line_quantity" type="number" min="0" step="0.01" value="1" required /></label>
-            <label>Monto <input name="line_amount" type="number" min="0" step="0.01" value="1000" required /></label>
-            <label>Moneda <input name="line_currency" value="DOP" required /></label>
-            <button type="submit">Generar factura</button>
-          </form>
-          <pre id="invoice-output" class="output"></pre>
-        </article>
-      </section>
+  <!-- ══════════════ SIDEBAR ══════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <button class="sidebar-toggle" id="sidebar-toggle" title="Colapsar sidebar" aria-label="Toggle sidebar">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M15 18l-6-6 6-6" />
+      </svg>
+    </button>
 
-      <h2 class="module-title">Facturacion</h2>
-      <section class="columns">
-        <article class="card">
-          <h2>Listas de Precio y Fidelizacion</h2>
-          <form id="billing-price-list-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Nombre lista <input name="name" value="Lista General" required /></label>
-            <label>Moneda <input name="currency" value="DOP" required /></label>
-            <label class="checkbox">
-              <input name="active" type="checkbox" checked />
-              Activa
-            </label>
-            <label>Items (JSON)</label>
-            <textarea name="items_json" rows="5">[{"sku":"A1","price":100},{"sku":"A2","price":150}]</textarea>
-            <button type="submit">Guardar lista</button>
-          </form>
-          <pre id="billing-price-list-output" class="output"></pre>
+    <div class="logo">
+      <div class="logo-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <path d="M8 21h8M12 17v4" />
+        </svg>
+      </div>
+      <span class="logo-text">SYSERP</span>
+    </div>
 
-          <form id="billing-loyalty-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Cliente <input name="customer_id" value="CUST-001" required /></label>
-            <label>Puntos <input name="points" type="number" min="0" step="0.01" value="25" required /></label>
-            <button type="submit">Actualizar puntos</button>
-          </form>
-          <pre id="billing-loyalty-output" class="output"></pre>
-        </article>
+    <nav class="nav">
+      <span class="nav-group-title">Principal</span>
 
-        <article class="card">
-          <h2>Transportistas y Documento</h2>
-          <form id="billing-carrier-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Transportista <input name="name" value="Transporte Sur" required /></label>
-            <label>Placa <input name="vehicle_plate" value="A123456" required /></label>
-            <label>Tipo vehiculo <input name="vehicle_type" value="camion" required /></label>
-            <button type="submit">Guardar transportista</button>
-          </form>
-          <pre id="billing-carrier-output" class="output"></pre>
+      <a href="#" class="nav-item active" data-section="dashboard" id="nav-dashboard">
+        <span class="nav-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+        </span>
+        <span class="nav-label">Dashboard</span>
+      </a>
 
-          <form id="billing-document-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Tipo documento
-              <select name="document_type">
-                <option value="invoice">invoice</option>
-                <option value="quotation">quotation</option>
-                <option value="pre_invoice">pre_invoice</option>
-                <option value="delivery_note">delivery_note</option>
-                <option value="pos_invoice">pos_invoice</option>
-                <option value="service_invoice">service_invoice</option>
-              </select>
-            </label>
-            <label>Cliente <input name="customer_id" value="CUST-001" required /></label>
-            <label>Vendedor <input name="seller_id" value="SELL-01" required /></label>
-            <label>Moneda <input name="currency" value="DOP" required /></label>
-            <label>Tasa cambio <input name="exchange_rate" type="number" step="0.01" value="1" required /></label>
-            <label>Cuotas <input name="installment_count" type="number" min="1" value="1" required /></label>
-            <label>Tipo NCF <input name="ncf_type" value="encf" /></label>
-            <label>Grupo ruta <input name="route_group" value="NORTE" /></label>
-            <label>Ruta <input name="route_id" value="R-01" /></label>
-            <label>Zona <input name="zone" value="N1" /></label>
-            <label>Tipo cliente <input name="customer_type" value="retail" /></label>
-            <label>eNCF <input name="encf_code" value="E310000001" /></label>
-            <label>Lineas (JSON)</label>
-            <textarea name="lines_json" rows="5">[{"sku":"A1","description":"Servicio","quantity":2,"unit_price":100}]</textarea>
-            <button type="submit">Crear documento</button>
-          </form>
-          <pre id="billing-document-output" class="output"></pre>
-        </article>
-      </section>
+      <span class="nav-group-title">Módulos</span>
 
-      <section class="columns">
-        <article class="card">
-          <h2>Impresion, Anulacion y DGII</h2>
-          <form id="billing-print-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Documento ID <input name="document_id" required /></label>
-            <label class="checkbox">
-              <input name="reprint" type="checkbox" />
-              Reimpresion
-            </label>
-            <button type="submit">Registrar impresion</button>
-          </form>
-          <pre id="billing-print-output" class="output"></pre>
+      <a href="#" class="nav-item" data-section="billing">
+        <span class="nav-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+            <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
+          </svg>
+        </span>
+        <span class="nav-label">Facturación</span>
+      </a>
 
-          <form id="billing-cancel-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Documento ID <input name="document_id" required /></label>
-            <label>Motivo <input name="reason" value="annulled" /></label>
-            <button type="submit">Anular documento</button>
-          </form>
-          <pre id="billing-cancel-output" class="output"></pre>
+      <a href="#" class="nav-item" data-section="ar">
+        <span class="nav-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 6v6l4 2" />
+          </svg>
+        </span>
+        <span class="nav-label">Cobrar (AR)</span>
+        <span class="nav-badge">3</span>
+      </a>
 
-          <form id="billing-dgii-send-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Documento ID <input name="document_id" required /></label>
-            <button type="submit">Enviar eNCF a DGII</button>
-          </form>
-          <pre id="billing-dgii-send-output" class="output"></pre>
+      <a href="#" class="nav-item" data-section="ap">
+        <span class="nav-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M3 10h18" />
+          </svg>
+        </span>
+        <span class="nav-label">Pagar (AP)</span>
+      </a>
 
-          <form id="billing-dgii-unused-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>eNCF no usados (coma) <input name="encf_codes" value="E310000050,E310000051" /></label>
-            <button type="submit">Anular eNCF no usados</button>
-          </form>
-          <pre id="billing-dgii-unused-output" class="output"></pre>
-        </article>
+      <a href="#" class="nav-item" data-section="isupply">
+        <span class="nav-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path
+              d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
+            <path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12" />
+          </svg>
+        </span>
+        <span class="nav-label">Inventario</span>
+      </a>
 
-        <article class="card">
-          <h2>Email, Reportes y Formatos DGII</h2>
-          <form id="billing-email-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Documento ID <input name="document_id" required /></label>
-            <label>Email cliente <input name="recipient_email" value="cliente@empresa.com" required /></label>
-            <button type="submit">Enviar PDF por email</button>
-          </form>
-          <pre id="billing-email-output" class="output"></pre>
+      <a href="#" class="nav-item" data-section="fa">
+        <span class="nav-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 016.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" />
+          </svg>
+        </span>
+        <span class="nav-label">Activos Fijos</span>
+      </a>
 
-          <form id="billing-dispatch-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <button type="submit">Reporte despacho</button>
-          </form>
-          <pre id="billing-dispatch-output" class="output"></pre>
+      <a href="#" class="nav-item" data-section="hr">
+        <span class="nav-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+          </svg>
+        </span>
+        <span class="nav-label">Nómina</span>
+      </a>
 
-          <form id="billing-607-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Formato 607
-              <select name="format">
-                <option value="excel">excel</option>
-                <option value="csv">csv</option>
-                <option value="pdf">pdf</option>
-                <option value="txt">txt</option>
-              </select>
-            </label>
-            <button type="submit">Exportar 607</button>
-          </form>
-          <pre id="billing-607-output" class="output"></pre>
+      <a href="#" class="nav-item" data-section="fiscal">
+        <span class="nav-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+            <path d="M2 17l10 5 10-5M2 12l10 5 10-5" />
+          </svg>
+        </span>
+        <span class="nav-label">Fiscal</span>
+      </a>
 
-          <form id="billing-608-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Formato 608
-              <select name="format">
-                <option value="excel">excel</option>
-                <option value="csv">csv</option>
-                <option value="pdf">pdf</option>
-                <option value="txt">txt</option>
-              </select>
-            </label>
-            <button type="submit">Exportar 608</button>
-          </form>
-          <pre id="billing-608-output" class="output"></pre>
+      <a href="#" class="nav-item" data-section="reports">
+        <span class="nav-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+            <path d="M14 2v6h6M8 13h8M8 17h5" />
+          </svg>
+        </span>
+        <span class="nav-label">Reportes</span>
+      </a>
 
-          <form id="billing-audit-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Limite <input name="limit" type="number" min="1" value="20" /></label>
-            <button type="submit">Consultar auditoria</button>
-          </form>
-          <pre id="billing-audit-output" class="output"></pre>
-        </article>
-      </section>
+      <span class="nav-group-title">Sistema</span>
 
-      <h2 class="module-title">RRHH y Nomina</h2>
-      <section class="card">
-        <h2>Calculo Nomina</h2>
-        <form id="payroll-form" class="form-grid two-cols">
-          <label>Empleado ID <input name="employee_id" value="EMP-UI-1" required /></label>
-          <label>Nombre <input name="full_name" value="Usuario Frontend" required /></label>
-          <label>Posicion ID <input name="position_id" value="POS-UI" required /></label>
-          <label>Cargo <input name="position_title" value="Analista" required /></label>
-          <label>Departamento <input name="department" value="Operaciones" required /></label>
-          <label>Monto salario <input name="salary_amount" type="number" min="0" step="0.01" value="30000" required /></label>
-          <label>Moneda <input name="currency" value="DOP" required /></label>
-          <label>
-            Periodicidad
-            <select name="periodicity">
-              <option value="monthly">monthly</option>
-              <option value="biweekly">biweekly</option>
-              <option value="quincenal">quincenal</option>
-              <option value="hourly">hourly</option>
-            </select>
-          </label>
-          <label>Horas trabajadas (si hourly) <input name="worked_hours" type="number" min="0" step="0.01" /></label>
-          <div class="line-group" id="tax-rules-group">
-            <div class="line-group-header">
-              <h3>Impuestos</h3>
-              <button type="button" class="ghost" data-add-line="tax">+ Agregar impuesto</button>
-            </div>
-            <div id="tax-lines"></div>
+      <a href="#" class="nav-item" data-section="settings">
+        <span class="nav-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+          </svg>
+        </span>
+        <span class="nav-label">Configuración</span>
+      </a>
+    </nav>
+
+    <div class="user-info" id="user-info-btn" title="Cerrar sesión">
+      <div class="avatar" id="user-avatar">A</div>
+      <div class="user-details">
+        <span class="user-name" id="user-display-name">Admin</span>
+        <span class="user-role">Administrador</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══════════════ MAIN CONTENT ══════════════ -->
+  <main class="main-content" id="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <span class="breadcrumb-home">SYSERP</span>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-current" id="current-section">Dashboard</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="topbar-date" id="topbar-date"></span>
+        <div class="topbar-divider"></div>
+        <button class="icon-btn" title="Notificaciones" id="notif-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" />
+          </svg>
+          <span class="notif-dot"></span>
+        </button>
+        <button class="icon-btn" title="Ayuda">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ────── Dashboard ────── -->
+      <section id="dashboard" class="section active">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Dashboard</h1>
+            <p class="section-subtitle" id="dashboard-date-sub">Resumen del día</p>
           </div>
-          <div class="line-group" id="withholding-rules-group">
-            <div class="line-group-header">
-              <h3>Retenciones</h3>
-              <button type="button" class="ghost" data-add-line="withholding">+ Agregar retencion</button>
+          <a class="section-action" id="health-link" href="#">Estado del sistema →</a>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+          <a href="#" class="quick-action" data-section="billing">
+            <div class="qa-icon" style="background:var(--accent-dim);color:var(--accent)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                <path d="M14 2v6h6" />
+              </svg>
             </div>
-            <div id="withholding-lines"></div>
-          </div>
-          <div class="line-group" id="bonus-rules-group">
-            <div class="line-group-header">
-              <h3>Bonos</h3>
-              <button type="button" class="ghost" data-add-line="bonus">+ Agregar bono</button>
+            <span class="label">Nueva Factura</span>
+          </a>
+          <a href="#" class="quick-action" data-section="ar">
+            <div class="qa-icon" style="background:var(--info-dim);color:var(--info)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 6v6l4 2" />
+              </svg>
             </div>
-            <div id="bonus-lines"></div>
-          </div>
-          <div class="line-group" id="deduction-rules-group">
-            <div class="line-group-header">
-              <h3>Deducciones fijas</h3>
-              <button type="button" class="ghost" data-add-line="deduction">+ Agregar deduccion</button>
+            <span class="label">Cobro AR</span>
+          </a>
+          <a href="#" class="quick-action" data-section="ap">
+            <div class="qa-icon" style="background:var(--warning-dim);color:var(--warning)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M3 10h18" />
+              </svg>
             </div>
-            <div id="deduction-lines"></div>
-          </div>
-          <div class="line-group two-col-span" id="disciplinary-group">
-            <div class="line-group-header">
-              <h3>Amonestaciones</h3>
-              <button type="button" class="ghost" data-add-line="disciplinary">+ Agregar amonestacion</button>
+            <span class="label">Pago AP</span>
+          </a>
+          <a href="#" class="quick-action" data-section="isupply">
+            <div class="qa-icon" style="background:var(--success-dim);color:var(--success)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8" />
+              </svg>
             </div>
-            <div id="disciplinary-lines"></div>
+            <span class="label">Inventario</span>
+          </a>
+          <a href="#" class="quick-action" data-section="fa">
+            <div class="qa-icon" style="background:var(--purple-dim);color:var(--purple)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 016.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" />
+              </svg>
+            </div>
+            <span class="label">Activos</span>
+          </a>
+          <a href="#" class="quick-action" data-section="hr">
+            <div class="qa-icon" style="background:var(--rose-dim);color:var(--rose)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+              </svg>
+            </div>
+            <span class="label">Nómina</span>
+          </a>
+        </div>
+
+        <!-- KPI Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-icon billing">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                </svg>
+              </div>
+              <span class="stat-trend up">▲ 12%</span>
+            </div>
+            <div>
+              <span class="stat-label">Facturas Hoy</span>
+              <div class="stat-value" data-target="24" id="kpi-billing">0</div>
+            </div>
+            <div class="stat-bottom">
+              <canvas class="stat-sparkline" id="spark-billing"></canvas>
+            </div>
           </div>
-          <label class="checkbox">
-            <input name="persist" type="checkbox" />
-            Persistir corrida
-          </label>
-          <button type="submit">Calcular nomina</button>
-        </form>
-        <pre id="payroll-output" class="output"></pre>
+
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-icon ar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 6v6l4 2" />
+                </svg>
+              </div>
+              <span class="stat-trend down">▼ 4%</span>
+            </div>
+            <div>
+              <span class="stat-label">Por Cobrar</span>
+              <div class="stat-value" data-target="45230" data-prefix="$" id="kpi-ar">$0</div>
+            </div>
+            <div class="stat-bottom">
+              <canvas class="stat-sparkline" id="spark-ar"></canvas>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-icon ap">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <path d="M3 10h18" />
+                </svg>
+              </div>
+              <span class="stat-trend flat">— 0%</span>
+            </div>
+            <div>
+              <span class="stat-label">Por Pagar</span>
+              <div class="stat-value" data-target="12450" data-prefix="$" id="kpi-ap">$0</div>
+            </div>
+            <div class="stat-bottom">
+              <canvas class="stat-sparkline" id="spark-ap"></canvas>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-icon inventory">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8" />
+                </svg>
+              </div>
+              <span class="stat-trend up">▲ 8%</span>
+            </div>
+            <div>
+              <span class="stat-label">Productos</span>
+              <div class="stat-value" data-target="1247" id="kpi-inv">0</div>
+            </div>
+            <div class="stat-bottom">
+              <canvas class="stat-sparkline" id="spark-inv"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+          <!-- Estado del Sistema -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Estado del Sistema</h2>
+              <span class="badge success" id="system-badge">Online</span>
+            </div>
+            <div class="card-body">
+              <div class="api-status">
+                <label
+                  style="font-size:0.78rem;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.05em">API
+                  URL</label>
+                <div class="api-input-group">
+                  <input id="api-base-url-dashboard" type="url" value="http://127.0.0.1:5000" />
+                  <button id="test-api-btn" class="btn btn-primary">Probar</button>
+                </div>
+                <div id="api-status-result" class="status-message"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actividad Reciente -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Actividad Reciente</h2>
+              <button class="btn btn-ghost" style="font-size:0.78rem;padding:4px 10px">Ver todo</button>
+            </div>
+            <div class="card-body" style="padding-top:8px;padding-bottom:8px">
+              <div class="activity-list">
+                <div class="activity-item">
+                  <div class="activity-dot success"></div>
+                  <span class="activity-text">Factura <strong>#FAC-0821</strong> creada para Cliente C-001</span>
+                  <span class="activity-time">hace 5 min</span>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-dot info"></div>
+                  <span class="activity-text">Cobro de <strong>$2,400</strong> registrado en AR</span>
+                  <span class="activity-time">hace 18 min</span>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-dot warning"></div>
+                  <span class="activity-text">Proveedor <strong>PROV-003</strong> vence en 3 días</span>
+                  <span class="activity-time">hace 1 h</span>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-dot success"></div>
+                  <span class="activity-text">Activo <strong>COMP-012</strong> depreciado correctamente</span>
+                  <span class="activity-time">hace 2 h</span>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-dot danger"></div>
+                  <span class="activity-text">Stock bajo en producto <strong>SKU-044</strong></span>
+                  <span class="activity-time">hace 4 h</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Health Check -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Health Check</h2>
+              <button id="health-btn" class="btn btn-secondary" style="font-size:0.8rem;padding:6px 14px">Consultar
+                /health</button>
+            </div>
+            <div class="card-body">
+              <pre id="health-output" class="output"
+                style="margin-top:0;min-height:80px">— Presiona "Consultar" para verificar el estado de la API</pre>
+            </div>
+          </div>
+
+          <!-- Módulos Activos -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Módulos Activos</h2>
+            </div>
+            <div class="card-body">
+              <div class="cards-grid" style="grid-template-columns:1fr 1fr;gap:10px">
+                <div class="info-card" style="padding:14px">
+                  <div class="title" style="font-size:0.82rem">Facturación</div>
+                  <div class="value" style="font-size:1.2rem">24</div>
+                  <div class="meta">documentos hoy</div>
+                </div>
+                <div class="info-card" style="padding:14px">
+                  <div class="title" style="font-size:0.82rem">Nómina</div>
+                  <div class="value" style="font-size:1.2rem;color:var(--rose)">8</div>
+                  <div class="meta">empleados activos</div>
+                </div>
+                <div class="info-card" style="padding:14px">
+                  <div class="title" style="font-size:0.82rem">Activos Fijos</div>
+                  <div class="value" style="font-size:1.2rem;color:var(--purple)">43</div>
+                  <div class="meta">activos registrados</div>
+                </div>
+                <div class="info-card" style="padding:14px">
+                  <div class="title" style="font-size:0.82rem">Inventario</div>
+                  <div class="value" style="font-size:1.2rem;color:var(--success)">1,247</div>
+                  <div class="meta">SKUs en catálogo</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <section class="columns">
-        <article class="card">
-          <h2>Recibo de Nomina</h2>
-          <form id="receipt-form" class="form-grid two-cols">
-            <label>Formato
-              <select name="format">
-                <option value="pdf">pdf</option>
-                <option value="xlsx">xlsx</option>
-                <option value="csv">csv</option>
-                <option value="txt">txt</option>
-              </select>
-            </label>
-            <label>Archivo <input name="file_name" value="recibo_emp_ui_1" /></label>
-            <label>Run ID (opcional) <input name="run_id" /></label>
-            <label class="checkbox">
-              <input name="persist" type="checkbox" checked />
-              Persistir recibo
-            </label>
-            <label>Empleado ID <input name="employee_id" value="EMP-UI-1" required /></label>
-            <label>Nombre <input name="full_name" value="Usuario Frontend" required /></label>
-            <label>Monto salario <input name="salary_amount" type="number" min="0" step="0.01" value="30000" required /></label>
-            <label>Moneda <input name="currency" value="DOP" required /></label>
-            <label>
-              Periodicidad
-              <select name="periodicity">
-                <option value="monthly">monthly</option>
-                <option value="biweekly">biweekly</option>
-                <option value="quincenal">quincenal</option>
-                <option value="hourly">hourly</option>
-              </select>
-            </label>
-            <label>Horas trabajadas <input name="worked_hours" type="number" min="0" step="0.01" /></label>
-            <button type="submit">Generar recibo</button>
-          </form>
-          <pre id="receipt-output" class="output"></pre>
-        </article>
-
-        <article class="card">
-          <h2>Descarga Recibo por ID</h2>
-          <form id="receipt-download-form" class="form-grid">
-            <label>Receipt ID <input name="receipt_id" required /></label>
-            <button type="submit">Descargar recibo</button>
-          </form>
-          <pre id="receipt-download-output" class="output"></pre>
-        </article>
+      <!-- ────── Settings ────── -->
+      <section id="settings" class="section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Configuración</h1>
+            <p class="section-subtitle">Parámetros de conexión y sesión</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2>Configuración de API</h2>
+          </div>
+          <div class="card-body">
+            <form id="api-config-form" class="form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Base URL de API</label>
+                  <input id="settings-api-url" type="url" value="http://127.0.0.1:5000" required />
+                </div>
+                <div class="form-group">
+                  <label>Usuario activo (X-User-Id)</label>
+                  <input id="active-user-id" type="text" placeholder="USER-001" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Empresa (X-Company-Id)</label>
+                  <input id="active-company-id" type="text" value="EMP-01" />
+                </div>
+                <div class="form-group">
+                  <label>Sucursal (X-Branch-Id)</label>
+                  <input id="active-branch-id" type="text" value="SUC-01" />
+                </div>
+              </div>
+              <div>
+                <button type="submit" class="btn btn-primary">Guardar Configuración</button>
+              </div>
+            </form>
+            <p id="api-config-status" class="status-message"></p>
+          </div>
+        </div>
       </section>
 
-      <section class="card">
-        <h2>Historial de Nomina</h2>
-        <form id="history-form" class="form-grid">
-          <label>Empleado ID <input name="employee_id" value="EMP-UI-1" required /></label>
-          <label>Limite <input name="limit" type="number" min="1" value="10" /></label>
-          <button type="submit">Consultar historial</button>
-        </form>
-        <pre id="history-output" class="output"></pre>
+      <!-- ────── Billing ────── -->
+      <section id="billing" class="section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Facturación</h1>
+            <p class="section-subtitle">Crear y gestionar documentos de facturación</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2>Crear Documento de Facturación</h2>
+          </div>
+          <div class="card-body">
+            <form id="billing-doc-form" class="form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Empresa</label>
+                  <input name="company_id" value="EMP-01" required />
+                </div>
+                <div class="form-group">
+                  <label>Sucursal</label>
+                  <input name="branch_id" value="SUC-01" required />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Tipo Documento</label>
+                  <select name="document_type" required>
+                    <option value="invoice">Factura</option>
+                    <option value="credit_note">Nota de Crédito</option>
+                    <option value="debit_note">Nota de Débito</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Cliente ID</label>
+                  <input name="customer_id" placeholder="CUST-001" required />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Moneda</label>
+                  <select name="currency">
+                    <option value="DOP">DOP</option>
+                    <option value="USD">USD</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Tipo NCF</label>
+                  <select name="ncf_type">
+                    <option value="ncf">NCF</option>
+                    <option value="special">Especial</option>
+                  </select>
+                </div>
+              </div>
+              <div><button type="submit" class="btn btn-primary">Crear Documento</button></div>
+            </form>
+            <pre id="billing-output" class="output"></pre>
+          </div>
+        </div>
       </section>
 
-      <h2 class="module-title">Cuentas por Cobrar</h2>
-      <section class="columns">
-        <article class="card">
-          <h2>Enrutamiento de Clientes</h2>
-          <form id="ar-route-form" class="form-grid two-cols">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Cliente <input name="customer_id" value="CUST-001" required /></label>
-            <label>Vendedor <input name="seller_id" value="SELL-01" required /></label>
-            <label>Grupo ruta <input name="route_group" value="NORTE" required /></label>
-            <label>Ruta <input name="route_id" value="R-01" required /></label>
-            <label>Dia visita <input name="visit_day" value="monday" required /></label>
-            <label>Orden visita <input name="visit_order" type="number" min="1" value="1" required /></label>
-            <label>Zona <input name="zone" value="N1" /></label>
-            <label>Tipo cliente <input name="customer_type" value="retail" /></label>
-            <button type="submit">Guardar ruta</button>
-          </form>
-          <pre id="ar-route-output" class="output"></pre>
-        </article>
-
-        <article class="card">
-          <h2>Documento CxC</h2>
-          <form id="ar-document-form" class="form-grid two-cols">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Tipo
-              <select name="document_type">
-                <option value="invoice">invoice</option>
-                <option value="debit_note">debit_note</option>
-                <option value="credit_note">credit_note</option>
-              </select>
-            </label>
-            <label>Cliente <input name="customer_id" value="CUST-001" required /></label>
-            <label>Vendedor <input name="seller_id" value="SELL-01" /></label>
-            <label>Ruta <input name="route_id" value="R-01" /></label>
-            <label>Tipo cliente <input name="customer_type" value="retail" /></label>
-            <label>Zona <input name="zone" value="N1" /></label>
-            <label>Fecha emision <input name="issue_date" type="date" value="2026-02-01" required /></label>
-            <label>Fecha vencimiento <input name="due_date" type="date" value="2026-02-10" required /></label>
-            <label>Monto <input name="amount" type="number" min="0" step="0.01" value="1000" required /></label>
-            <label>eNCF <input name="fiscal_code" value="E310000100" /></label>
-            <label class="two-col-span">Notas <input name="notes" value="Documento demo" /></label>
-            <button type="submit">Crear documento</button>
-          </form>
-          <pre id="ar-document-output" class="output"></pre>
-        </article>
+      <!-- ────── AR ────── -->
+      <section id="ar" class="section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Cuentas por Cobrar</h1>
+            <p class="section-subtitle">Gestión de documentos y pagos AR</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2>Cuentas por Cobrar</h2>
+          </div>
+          <div class="card-body">
+            <div class="tabs">
+              <button class="tab active" data-tab="documents">Documentos</button>
+              <button class="tab" data-tab="payments">Pagos</button>
+              <button class="tab" data-tab="aging">Antigüedad</button>
+            </div>
+            <div id="ar-documents" class="tab-content active">
+              <form id="ar-doc-form" class="form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Empresa</label>
+                    <input name="company_id" value="EMP-01" />
+                  </div>
+                  <div class="form-group">
+                    <label>Sucursal</label>
+                    <input name="branch_id" value="SUC-01" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Cliente ID</label>
+                    <input name="customer_id" placeholder="CUST-001" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Tipo</label>
+                    <select name="document_type">
+                      <option value="invoice">Factura</option>
+                      <option value="note">Nota</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Monto</label>
+                    <input name="amount" type="number" step="0.01" placeholder="0.00" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Fecha Vencimiento</label>
+                    <input name="due_date" type="date" required />
+                  </div>
+                </div>
+                <div><button type="submit" class="btn btn-primary">Crear Documento</button></div>
+              </form>
+            </div>
+            <div id="ar-payments" class="tab-content">
+              <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 6v6l4 2" />
+                </svg>
+                <h3>Sin pagos pendientes</h3>
+                <p>Los pagos AR aparecerán aquí cuando estén disponibles.</p>
+              </div>
+            </div>
+            <div id="ar-aging" class="tab-content">
+              <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                </svg>
+                <h3>Sin datos de antigüedad</h3>
+                <p>El análisis de antigüedad aparecerá aquí.</p>
+              </div>
+            </div>
+            <pre id="ar-output" class="output"></pre>
+          </div>
+        </div>
       </section>
 
-      <section class="columns">
-        <article class="card">
-          <h2>Aplicar Pago</h2>
-          <form id="ar-payment-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Documento ID <input name="document_id" required /></label>
-            <label>Monto <input name="amount" type="number" min="0" step="0.01" value="500" required /></label>
-            <label>Metodo <input name="payment_method" value="cash" /></label>
-            <label>Cobrador <input name="collector_id" value="COLL-01" /></label>
-            <label class="checkbox">
-              <input name="bank_deposit" type="checkbox" checked />
-              Generar deposito bancario
-            </label>
-            <button type="submit">Aplicar pago</button>
-          </form>
-          <pre id="ar-payment-output" class="output"></pre>
-        </article>
-
-        <article class="card">
-          <h2>Cheque Futurista</h2>
-          <form id="ar-future-check-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Cliente <input name="customer_id" value="CUST-001" required /></label>
-            <label>Documento ID <input name="document_id" required /></label>
-            <label>Monto <input name="amount" type="number" min="0" step="0.01" value="300" required /></label>
-            <label>Numero cheque <input name="check_number" value="CHK-UI-1" required /></label>
-            <label>Fecha cobro <input name="due_on" type="date" value="2026-02-20" required /></label>
-            <button type="submit">Registrar cheque</button>
-          </form>
-          <pre id="ar-future-check-output" class="output"></pre>
-        </article>
+      <!-- ────── AP ────── -->
+      <section id="ap" class="section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Cuentas por Pagar</h1>
+            <p class="section-subtitle">Gestión de proveedores y pagos AP</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2>Registrar Proveedor</h2>
+          </div>
+          <div class="card-body">
+            <form id="ap-supplier-form" class="form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Empresa</label>
+                  <input name="company_id" value="EMP-01" />
+                </div>
+                <div class="form-group">
+                  <label>Sucursal</label>
+                  <input name="branch_id" value="SUC-01" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Nombre Proveedor</label>
+                  <input name="name" placeholder="Nombre del proveedor" required />
+                </div>
+                <div class="form-group">
+                  <label>Tipo Contabilidad</label>
+                  <select name="accounting_type">
+                    <option value="general">General</option>
+                    <option value="simplified">Simplificada</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Moneda</label>
+                  <select name="currency">
+                    <option value="DOP">DOP</option>
+                    <option value="USD">USD</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>NCF Prefix</label>
+                  <input name="ncf_prefix" value="B11" />
+                </div>
+              </div>
+              <div><button type="submit" class="btn btn-primary">Crear Proveedor</button></div>
+            </form>
+            <pre id="ap-output" class="output"></pre>
+          </div>
+        </div>
       </section>
 
-      <section class="columns">
-        <article class="card">
-          <h2>Antiguedad de Saldos</h2>
-          <form id="ar-aging-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" /></label>
-            <label>Fecha corte <input name="as_of" type="date" value="2026-03-20" required /></label>
-            <button type="submit">Consultar antiguedad</button>
-          </form>
-          <pre id="ar-aging-output" class="output"></pre>
-        </article>
-
-        <article class="card">
-          <h2>Comisiones</h2>
-          <form id="ar-commission-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" /></label>
-            <label>Metodo
-              <select name="method">
-                <option value="collected_amount">collected_amount</option>
-                <option value="fixed_per_receipt">fixed_per_receipt</option>
-                <option value="mixed">mixed</option>
-              </select>
-            </label>
-            <label>Tasa <input name="rate" type="number" step="0.01" value="0.1" required /></label>
-            <label>Vendedor (opcional) <input name="seller_id" value="SELL-01" /></label>
-            <label>Cobrador (opcional) <input name="collector_id" value="COLL-01" /></label>
-            <button type="submit">Calcular comision</button>
-          </form>
-          <pre id="ar-commission-output" class="output"></pre>
-        </article>
+      <!-- ────── ISupply ────── -->
+      <section id="isupply" class="section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Inventario</h1>
+            <p class="section-subtitle">Gestión de productos y stock</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2>Registrar Producto</h2>
+          </div>
+          <div class="card-body">
+            <form id="isupply-product-form" class="form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Empresa</label>
+                  <input name="company_id" value="EMP-01" />
+                </div>
+                <div class="form-group">
+                  <label>Sucursal</label>
+                  <input name="branch_id" value="SUC-01" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>SKU</label>
+                  <input name="sku" placeholder="SKU-001" required />
+                </div>
+                <div class="form-group">
+                  <label>Nombre Producto</label>
+                  <input name="name" placeholder="Nombre del producto" required />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Tipo</label>
+                  <select name="product_type">
+                    <option value="good">Mercancía</option>
+                    <option value="service">Servicio</option>
+                    <option value="combo">Combo</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Grupo</label>
+                  <input name="product_group" value="general" />
+                </div>
+              </div>
+              <div><button type="submit" class="btn btn-primary">Crear Producto</button></div>
+            </form>
+            <pre id="isupply-output" class="output"></pre>
+          </div>
+        </div>
       </section>
 
-      <h2 class="module-title">Activos Fijos y Diferidos</h2>
-      <section class="columns">
-        <article class="card">
-          <h2>Crear Activo Fijo</h2>
-          <form id="fa-asset-form" class="form-grid two-cols">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Codigo activo <input name="asset_code" value="EQ-001" required /></label>
-            <label>Nombre <input name="name" value="Laptop" required /></label>
-            <label>Tipo contable <input name="accounting_type" value="equipment" /></label>
-            <label>Categoria <input name="category" value="it" /></label>
-            <label>Departamento <input name="department" value="TI" /></label>
-            <label>Responsable <input name="responsible" value="USR-01" /></label>
-            <label>Metodo depreciacion
-              <select name="depreciation_method">
-                <option value="category">category</option>
-                <option value="straight_line">straight_line</option>
-              </select>
-            </label>
-            <label>Vida util (meses) <input name="useful_life_months" type="number" min="1" value="36" required /></label>
-            <label>Monto compra <input name="purchase_amount" type="number" min="0" step="0.01" value="1200" required /></label>
-            <label>Valor residual <input name="residual_value" type="number" min="0" step="0.01" value="100" /></label>
-            <label>Tipo documento <input name="document_type" value="asset_entry" /></label>
-            <label>Estado
-              <select name="status">
-                <option value="active">active</option>
-                <option value="fully_depreciated">fully_depreciated</option>
-                <option value="disposed">disposed</option>
-              </select>
-            </label>
-            <button type="submit">Crear activo</button>
-          </form>
-          <pre id="fa-asset-output" class="output"></pre>
-        </article>
-
-        <article class="card">
-          <h2>Creacion por Lote</h2>
-          <form id="fa-batch-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Tipo documento <input name="document_type" value="asset_entry" /></label>
-            <label>Items (JSON)</label>
-            <textarea name="items_json" rows="7">[{"company_id":"EMP-01","branch_id":"SUC-01","asset_code":"EQ-002","name":"Impresora","depreciation_method":"category","useful_life_months":24,"purchase_amount":800,"department":"ADM","responsible":"USR-02"}]</textarea>
-            <button type="submit">Crear lote</button>
-          </form>
-          <pre id="fa-batch-output" class="output"></pre>
-        </article>
+      <!-- ────── FA ────── -->
+      <section id="fa" class="section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Activos Fijos</h1>
+            <p class="section-subtitle">Registro y depreciación de activos</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2>Registrar Activo</h2>
+          </div>
+          <div class="card-body">
+            <form id="fa-asset-form" class="form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Empresa</label>
+                  <input name="company_id" value="EMP-01" />
+                </div>
+                <div class="form-group">
+                  <label>Sucursal</label>
+                  <input name="branch_id" value="SUC-01" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Código Activo</label>
+                  <input name="asset_code" placeholder="ACT-001" required />
+                </div>
+                <div class="form-group">
+                  <label>Nombre</label>
+                  <input name="name" placeholder="Nombre del activo" required />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Monto Compra</label>
+                  <input name="purchase_amount" type="number" step="0.01" placeholder="0.00" required />
+                </div>
+                <div class="form-group">
+                  <label>Vida Útil (meses)</label>
+                  <input name="useful_life_months" type="number" placeholder="60" required />
+                </div>
+              </div>
+              <div><button type="submit" class="btn btn-primary">Registrar Activo</button></div>
+            </form>
+            <pre id="fa-output" class="output"></pre>
+          </div>
+        </div>
       </section>
 
-      <section class="columns">
-        <article class="card">
-          <h2>Depreciacion y Revalorizacion</h2>
-          <form id="fa-depreciation-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Asset ID <input name="asset_id" required /></label>
-            <label>Monto depreciacion <input name="amount" type="number" step="0.01" value="100" required /></label>
-            <label>Motivo <input name="reason" value="period_depreciation" /></label>
-            <button type="submit">Aplicar depreciacion</button>
-          </form>
-          <pre id="fa-depreciation-output" class="output"></pre>
-
-          <form id="fa-revaluation-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Asset ID <input name="asset_id" required /></label>
-            <label>Monto mejora/revalorizacion <input name="amount" type="number" step="0.01" value="50" required /></label>
-            <label>Motivo <input name="reason" value="mejora" /></label>
-            <button type="submit">Aplicar revalorizacion</button>
-          </form>
-          <pre id="fa-revaluation-output" class="output"></pre>
-        </article>
-
-        <article class="card">
-          <h2>Traslado y Salida a Inventario</h2>
-          <form id="fa-transfer-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Asset ID <input name="asset_id" required /></label>
-            <label>Departamento destino <input name="department" value="FIN" required /></label>
-            <label>Responsable destino <input name="responsible" value="USR-03" required /></label>
-            <label>Motivo <input name="reason" value="department_transfer" /></label>
-            <button type="submit">Trasladar activo</button>
-          </form>
-          <pre id="fa-transfer-output" class="output"></pre>
-
-          <form id="fa-inventory-output-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Asset ID <input name="asset_id" required /></label>
-            <label>Motivo <input name="reason" value="billing_output" /></label>
-            <button type="submit">Enviar a inventario</button>
-          </form>
-          <pre id="fa-inventory-output-result" class="output"></pre>
-        </article>
+      <!-- ────── HR ────── -->
+      <section id="hr" class="section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Nómina</h1>
+            <p class="section-subtitle">Cálculo de nómina y gestión de empleados</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2>Calcular Nómina</h2>
+          </div>
+          <div class="card-body">
+            <form id="hr-payroll-form" class="form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Empresa</label>
+                  <input name="company_id" value="EMP-01" />
+                </div>
+                <div class="form-group">
+                  <label>Período</label>
+                  <select name="period" required>
+                    <option value="monthly">Mensual</option>
+                    <option value="biweekly">Quincenal</option>
+                    <option value="weekly">Semanal</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Salario Base</label>
+                  <input name="base_salary" type="number" step="0.01" placeholder="0.00" required />
+                </div>
+                <div class="form-group">
+                  <label>Método ISR</label>
+                  <select name="isr_method">
+                    <option value="tax_table">Tabla ISR</option>
+                    <option value="quick">Quick</option>
+                  </select>
+                </div>
+              </div>
+              <div><button type="submit" class="btn btn-primary">Calcular Nómina</button></div>
+            </form>
+            <pre id="hr-output" class="output"></pre>
+          </div>
+        </div>
       </section>
 
-      <section class="columns">
-        <article class="card">
-          <h2>Diferidos / Prepagados</h2>
-          <form id="fa-deferred-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Codigo gasto <input name="expense_code" value="SEG-2026" required /></label>
-            <label>Descripcion <input name="description" value="Seguro anual" required /></label>
-            <label>Monto total <input name="total_amount" type="number" step="0.01" value="1200" required /></label>
-            <label>Fecha inicio <input name="start_date" type="date" value="2026-01-01" required /></label>
-            <label>Meses <input name="months" type="number" min="1" value="12" required /></label>
-            <label>Tipo documento <input name="document_type" value="deferred_entry" /></label>
-            <button type="submit">Registrar diferido</button>
-          </form>
-          <pre id="fa-deferred-output" class="output"></pre>
-        </article>
-
-        <article class="card">
-          <h2>Inventario y Movimientos</h2>
-          <form id="fa-inventory-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <button type="submit">Consultar inventario de activos</button>
-          </form>
-          <pre id="fa-inventory-output" class="output"></pre>
-
-          <form id="fa-movements-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Asset ID <input name="asset_id" required /></label>
-            <button type="submit">Consultar historico</button>
-          </form>
-          <pre id="fa-movements-output" class="output"></pre>
-        </article>
+      <!-- ────── Fiscal ────── -->
+      <section id="fiscal" class="section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Fiscal</h1>
+            <p class="section-subtitle">Cálculo de impuestos por país</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2>Cálculo Fiscal</h2>
+          </div>
+          <div class="card-body">
+            <form id="fiscal-form" class="form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>País</label>
+                  <select name="country_code" required>
+                    <option value="DO">República Dominicana</option>
+                    <option value="MX">México</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Subtotal</label>
+                  <input name="subtotal" type="number" step="0.01" value="1000" required />
+                </div>
+              </div>
+              <div><button type="submit" class="btn btn-primary">Calcular Impuesto</button></div>
+            </form>
+            <pre id="fiscal-output" class="output"></pre>
+          </div>
+        </div>
       </section>
 
-      <section class="columns">
-        <article class="card">
-          <h2>Exportacion de Activos</h2>
-          <form id="fa-export-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Formato
-              <select name="format">
-                <option value="excel">excel</option>
-                <option value="csv">csv</option>
-                <option value="pdf">pdf</option>
-              </select>
-            </label>
-            <button type="submit">Exportar</button>
-          </form>
-          <pre id="fa-export-output" class="output"></pre>
-        </article>
-
-        <article class="card">
-          <h2>Auditoria de Activos</h2>
-          <form id="fa-audit-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Limite <input name="limit" type="number" min="1" value="20" /></label>
-            <button type="submit">Consultar auditoria</button>
-          </form>
-          <pre id="fa-audit-output" class="output"></pre>
-        </article>
+      <!-- ────── Reports ────── -->
+      <section id="reports" class="section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Reportes</h1>
+            <p class="section-subtitle">Exportar reportes DGII y financieros</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2>Exportar Reportes</h2>
+          </div>
+          <div class="card-body">
+            <form id="reports-form" class="form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Tipo Reporte</label>
+                  <select name="report_type" required>
+                    <option value="607">DGII 607</option>
+                    <option value="608">DGII 608</option>
+                    <option value="606">DGII 606</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Formato</label>
+                  <select name="format">
+                    <option value="excel">Excel</option>
+                    <option value="csv">CSV</option>
+                    <option value="pdf">PDF</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Empresa</label>
+                  <input name="company_id" value="EMP-01" />
+                </div>
+                <div class="form-group">
+                  <label>Sucursal</label>
+                  <input name="branch_id" value="SUC-01" />
+                </div>
+              </div>
+              <div><button type="submit" class="btn btn-primary">Exportar Reporte</button></div>
+            </form>
+            <pre id="reports-output" class="output"></pre>
+          </div>
+        </div>
       </section>
 
-      <h2 class="module-title">Inventario y Suministro</h2>
-      <section class="columns">
-        <article class="card">
-          <h2>Productos y Movimientos</h2>
-          <form id="is-product-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Tipo documento <input name="document_type" value="inbound" /></label>
-            <label>SKU <input name="sku" value="P-001" required /></label>
-            <label>Nombre <input name="name" value="Producto Serie" required /></label>
-            <label>Tipo producto
-              <select name="product_type">
-                <option value="inventory">inventory</option>
-                <option value="supply">supply</option>
-                <option value="service">service</option>
-              </select>
-            </label>
-            <label>Tipo contable <input name="accounting_type" value="raw_material" /></label>
-            <label>Grupo <input name="product_group" value="grupo-a" /></label>
-            <label>Linea <input name="line" value="linea-a" /></label>
-            <label>Sublinea <input name="subline" value="sub-a" /></label>
-            <label class="checkbox">
-              <input name="serial_tracking" type="checkbox" checked />
-              Maneja serie
-            </label>
-            <label>Empaques (JSON)</label>
-            <textarea name="packages_json" rows="3">[{"name":"caja","units":12}]</textarea>
-            <label>Combo items (JSON)</label>
-            <textarea name="combo_items_json" rows="3">[{"sku":"C-1","qty":1}]</textarea>
-            <button type="submit">Crear producto</button>
-          </form>
-          <pre id="is-product-output" class="output"></pre>
+    </div>
+  </main>
 
-          <form id="is-movement-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Product ID <input name="product_id" required /></label>
-            <label>Almacen <input name="warehouse_id" value="WH-01" required /></label>
-            <label>Tipo movimiento
-              <select name="movement_type">
-                <option value="inbound">inbound</option>
-                <option value="outbound">outbound</option>
-                <option value="adjustment">adjustment</option>
-              </select>
-            </label>
-            <label>Tipo documento <input name="document_type" value="inbound" required /></label>
-            <label>Cantidad <input name="quantity" type="number" step="0.01" value="1" required /></label>
-            <label>Costo unitario <input name="unit_cost" type="number" step="0.01" value="120" required /></label>
-            <label>Moneda <input name="currency" value="DOP" /></label>
-            <label>Serie (si aplica) <input name="serial_number" value="SER-001" /></label>
-            <label>Documento referencia <input name="reference_document_id" value="" /></label>
-            <label>eNCF referencia <input name="reference_encf" value="" /></label>
-            <button type="submit">Registrar movimiento</button>
-          </form>
-          <pre id="is-movement-output" class="output"></pre>
-        </article>
+  <script src="./main.js"></script>
+</body>
 
-        <article class="card">
-          <h2>Transferencia, Devolucion y Produccion</h2>
-          <form id="is-transfer-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Product ID <input name="product_id" required /></label>
-            <label>Desde almacen <input name="from_warehouse" value="WH-01" required /></label>
-            <label>Hacia almacen <input name="to_warehouse" value="WH-02" required /></label>
-            <label>Cantidad <input name="quantity" type="number" step="0.01" value="1" required /></label>
-            <label>Costo unitario <input name="unit_cost" type="number" step="0.01" value="120" required /></label>
-            <label>Serie (si aplica) <input name="serial_number" value="SER-001" /></label>
-            <button type="submit">Transferir mercancia</button>
-          </form>
-          <pre id="is-transfer-output" class="output"></pre>
-
-          <form id="is-return-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Product ID <input name="product_id" required /></label>
-            <label>Almacen <input name="warehouse_id" value="WH-01" required /></label>
-            <label>Cantidad <input name="quantity" type="number" step="0.01" value="1" required /></label>
-            <label>Costo unitario <input name="unit_cost" type="number" step="0.01" value="120" required /></label>
-            <label>Documento referencia <input name="reference_document_id" value="INV-001" required /></label>
-            <label>eNCF referencia <input name="reference_encf" value="E340000001" /></label>
-            <label>Serie (si aplica) <input name="serial_number" value="SER-001" /></label>
-            <button type="submit">Registrar devolucion</button>
-          </form>
-          <pre id="is-return-output" class="output"></pre>
-
-          <form id="is-production-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Product ID <input name="product_id" required /></label>
-            <label>Almacen <input name="warehouse_id" value="WH-01" required /></label>
-            <label>Cantidad <input name="quantity" type="number" step="0.01" value="1" required /></label>
-            <label>Costo unitario <input name="unit_cost" type="number" step="0.01" value="120" required /></label>
-            <label>Serie (si aplica) <input name="serial_number" value="SER-002" /></label>
-            <button type="submit">Entrada de produccion</button>
-          </form>
-          <pre id="is-production-output" class="output"></pre>
-        </article>
-      </section>
-
-      <section class="columns">
-        <article class="card">
-          <h2>Reportes de Existencia</h2>
-          <form id="is-stock-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Moneda
-              <select name="currency">
-                <option value="DOP">DOP</option>
-                <option value="USD">USD</option>
-              </select>
-            </label>
-            <label>Tasa USD (si aplica) <input name="usd_rate" type="number" step="0.01" value="58" /></label>
-            <button type="submit">Consultar existencia</button>
-          </form>
-          <pre id="is-stock-output" class="output"></pre>
-
-          <form id="is-dimension-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Dimension
-              <select name="dimension">
-                <option value="product">product</option>
-                <option value="group">group</option>
-                <option value="line">line</option>
-                <option value="subline">subline</option>
-                <option value="accounting_type">accounting_type</option>
-              </select>
-            </label>
-            <button type="submit">Reporte por dimension</button>
-          </form>
-          <pre id="is-dimension-output" class="output"></pre>
-        </article>
-
-        <article class="card">
-          <h2>Conteo Fisico y DGII</h2>
-          <form id="is-physical-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Almacen <input name="warehouse_id" value="WH-01" required /></label>
-            <label>Filas conteo (JSON)</label>
-            <textarea name="rows_json" rows="4">[{"product_id":"REEMPLAZAR_ID","counted_qty":5}]</textarea>
-            <button type="submit">Cargar conteo fisico</button>
-          </form>
-          <pre id="is-physical-output" class="output"></pre>
-
-          <form id="is-physical-history-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <button type="submit">Historico conteo fisico</button>
-          </form>
-          <pre id="is-physical-history-output" class="output"></pre>
-
-          <form id="is-dgii-purchase-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Documento referencia <input name="reference_document_id" value="PO-001" required /></label>
-            <label>eNCF compra E41 <input name="encf_code" value="E410000001" required /></label>
-            <button type="submit">Enviar E41 DGII</button>
-          </form>
-          <pre id="is-dgii-purchase-output" class="output"></pre>
-
-          <form id="is-dgii-return-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Documento referencia <input name="reference_document_id" value="RET-001" required /></label>
-            <label>eNCF devolucion E34 <input name="encf_code" value="E340000001" required /></label>
-            <button type="submit">Enviar E34 DGII</button>
-          </form>
-          <pre id="is-dgii-return-output" class="output"></pre>
-
-          <form id="is-audit-form" class="form-grid">
-            <label>Empresa <input name="company_id" value="EMP-01" required /></label>
-            <label>Sucursal <input name="branch_id" value="SUC-01" required /></label>
-            <label>Limite <input name="limit" type="number" min="1" value="20" /></label>
-            <button type="submit">Consultar auditoria</button>
-          </form>
-          <pre id="is-audit-output" class="output"></pre>
-        </article>
-      </section>
-
-      <h2 class="module-title">Inventario</h2>
-      <section class="columns">
-        <article class="card">
-          <h2>Movimiento de Inventario</h2>
-          <form id="inventory-move-form" class="form-grid">
-            <label>SKU <input name="sku" value="SKU-UI-1" required /></label>
-            <label>
-              Tipo
-              <select name="movement_type">
-                <option value="inbound">inbound</option>
-                <option value="outbound">outbound</option>
-                <option value="adjustment">adjustment</option>
-              </select>
-            </label>
-            <label>Cantidad <input name="quantity" type="number" step="0.01" value="1" required /></label>
-            <label>Motivo <input name="reason" value="Movimiento manual" /></label>
-            <button type="submit">Aplicar movimiento</button>
-          </form>
-          <pre id="inventory-move-output" class="output"></pre>
-        </article>
-
-        <article class="card">
-          <h2>Consulta de Stock</h2>
-          <form id="inventory-snapshot-form" class="form-grid">
-            <label>SKU <input name="sku" value="SKU-UI-1" required /></label>
-            <button type="submit">Consultar stock</button>
-          </form>
-          <pre id="inventory-snapshot-output" class="output"></pre>
-        </article>
-      </section>
-    </main>
-    <script type="module" src="./main.js"></script>
-  </body>
 </html>

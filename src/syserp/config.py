@@ -47,6 +47,17 @@ class Config:
         lambda self: _is_truthy(_env("SYSERP_SKIP_INIT_SCHEMA", "0"))
     )
 
+    # Rate limiting
+    rate_limit_storage_url: str = property(
+        lambda self: _env("SYSERP_RATE_LIMIT_STORAGE", "memory://")
+    )
+    rate_limit_default: str = property(
+        lambda self: _env("SYSERP_RATE_LIMIT_DEFAULT", "200/hour")
+    )
+    rate_limit_enabled: bool = property(
+        lambda self: _is_truthy(_env("SYSERP_RATE_LIMIT_ENABLED", "0")) or _is_production()
+    )
+
 
 def _cors_origin() -> str:
     origin = _env("SYSERP_CORS_ORIGIN")

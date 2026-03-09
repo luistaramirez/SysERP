@@ -48,9 +48,27 @@ def create_accounting_blueprint(inventory_service: InventoryService) -> Blueprin
     @bp.get("/inventory/<sku>")
     def get_inventory_snapshot(sku: str) -> tuple[object, int]:
         try:
-            snapshot = inventory_service.snapshot(sku=sku)
+            snapshot = inventory_service.get_snapshot(sku=sku)
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 404
-        return jsonify(snapshot.as_dict()), 200
+        movements = inventory_service.list_movements(sku=sku)
+        return (
+            jsonify(
+                {
+                    **snapshot.as_dict(),
+                    "movements": [
+                        {
+                            "movement_id": m.movement_id,
+                            "movement_type": m.movement_type,
+                            "quantity": str(m.quantity),
+                            "reason": m.reason,
+                            "happened_at": m.happened_at,
+                        }
+                        for m in movements
+                    ],
+                }
+            ),
+            200,
+        )
 
     return bp

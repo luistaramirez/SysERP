@@ -1,12 +1,11 @@
 param(
     [int]$ApiPort = 5000,
-    [int]$FrontendPort = 5500,
+    [int]$FrontendPort = 5501,
     [string]$DbUrl = ""
 )
 
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$venvPython = Join-Path $projectRoot ".venv\Scripts\python.exe"
-$pythonCmd = if (Test-Path $venvPython) { $venvPython } else { "python" }
+$pythonCmd = "py -3.14"
 $corsOrigin = "http://127.0.0.1:$FrontendPort"
 
 if ([string]::IsNullOrWhiteSpace($DbUrl)) {
@@ -18,8 +17,8 @@ else {
 $frontendPath = Join-Path $projectRoot "frontend"
 $frontendCommand = "Set-Location '$frontendPath'; & '$pythonCmd' -m http.server $FrontendPort"
 
-Start-Process -FilePath "powershell" -ArgumentList "-NoExit", "-Command", $backendCommand
-Start-Process -FilePath "powershell" -ArgumentList "-NoExit", "-Command", $frontendCommand
+Start-Process -FilePath "cmd" -ArgumentList "/c", "cd /d $projectRoot && set SYSERP_CORS_ORIGIN=$corsOrigin && py -3.14 -m syserp.web.app"
+Start-Process -FilePath "py" -ArgumentList "-3.14", "$projectRoot\serve_frontend.py", "$FrontendPort"
 
 Write-Host "Backend:  http://127.0.0.1:$ApiPort"
 Write-Host "Frontend: http://127.0.0.1:$FrontendPort"
